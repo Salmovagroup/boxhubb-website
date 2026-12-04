@@ -40,6 +40,7 @@ function crm_db(): PDO {
   @chmod($file, 0600);
   $pdo->exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
   crm_migrate($pdo);
+  crm_apply_admin_reset($pdo);
   return $pdo;
 }
 
@@ -74,6 +75,20 @@ function crm_migrate(PDO $db): void {
     $st = $db->prepare('INSERT INTO users (username, name, role, pass_hash, must_change, created_at) VALUES (?, ?, ?, ?, 1, ?)');
     $st->execute([CRM_FIRST_ADMIN_USER, 'Admin', 'admin', CRM_FIRST_ADMIN_HASH, crm_now()]);
   }
+}
+
+/**
+ * Admin password recovery without putting any secret in this public repo: place a bcrypt hash
+ * (from password_hash) in ~/boxhubb-crm/admin-reset.hash using cPanel File Manager. On the next
+ * request it becomes the admin password, the file is deleted and all admin sessions end.
+ */
+function crm_apply_admin_reset(PDO $db): void {
+  $f = crm_data_dir() . '/admin-reset.hash';
+  if (!is_file($f)) return;
+  $hash = trim((string)@file_get_contents($f));
+  @unlink($f);
+  if (!preg_match('/^\$2[aby]\$\d{2}\$[.\/A-Za-z0-9]{53}$/', $hash)) return;
+  $db->prepare('UPDATE users SET pass_hash = ?, must_change = 0, active = 1 WHERE username = ?')->execute([$hash, CRM_FIRST_ADMIN_USER]);
 }
 
 /** Keeps a daily copy of the database for 14 days. */
