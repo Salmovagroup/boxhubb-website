@@ -3,5 +3,5 @@ Allow: /
 Disallow: /api/
 Disallow: /login
 
-Host: https://www.boxhubb.com
-Sitemap: https://www.boxhubb.com/sitemap.xml
+Host: https://boxhubblondon.com
+Sitemap: https://boxhubblondon.com/sitemap.xml
