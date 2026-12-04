@@ -4,6 +4,7 @@ import { HubPage, type HubSection } from "@/components/pages/hub";
 import { BLOG_POSTS_LIVE, writtenBlogs } from "@/lib/content";
 import { images, type ImageKey } from "@/lib/images";
 import { metaFor } from "@/lib/meta";
+import { findPost } from "@/lib/posts";
 
 const SLUG = "/blog";
 // The hub stays out of search until the articles are published (second pull request).
@@ -52,7 +53,7 @@ export default function Page() {
       if (posts.length)
         sections.push({
           h2,
-          body: <div className="blog-cards">{posts.map((b) => card({ href: b.slug, title: b.title, text: b.description, img: CAT_IMG[b.category] ?? "packing", cat: b.category }))}</div>,
+          body: <div className="blog-cards">{posts.map((b) => card({ href: b.slug, title: b.title, text: b.description, img: findPost(b.slug)?.img ?? CAT_IMG[b.category] ?? "packing", cat: b.category }))}</div>,
         });
     }
   return (
