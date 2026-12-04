@@ -13,7 +13,7 @@ const CRM_STAGES = [
   'lost' => 'Lost',
 ];
 const CRM_CATEGORIES = ['luggage' => 'Luggage storage', 'removals' => 'Removals', 'storage' => 'Storage', 'general' => 'General enquiry'];
-const CRM_ROLES = ['admin' => 'Admin', 'sales' => 'Sales'];
+const CRM_ROLES = ['admin' => 'Admin', 'sales' => 'Sales and office', 'driver' => 'Driver'];
 
 // First admin login. The password is temporary: the CRM forces a change on first sign in.
 const CRM_FIRST_ADMIN_USER = 'admin';
@@ -69,6 +69,32 @@ function crm_migrate(PDO $db): void {
       CREATE TABLE IF NOT EXISTS login_attempts (k TEXT NOT NULL, ts INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
       PRAGMA user_version = 1;
+    ");
+  }
+  if ($v < 2) {
+    $db->exec("
+      CREATE TABLE IF NOT EXISTS units (
+        id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT, kind TEXT NOT NULL DEFAULT 'shelf',
+        capacity INTEGER NOT NULL DEFAULT 20, notes TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS jobs (
+        id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        lead_id INTEGER REFERENCES leads(id) ON DELETE SET NULL, kind TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'scheduled',
+        name TEXT NOT NULL, phone TEXT, email TEXT, service TEXT,
+        collect_addr TEXT, collect_date TEXT, collect_time TEXT, deliver_addr TEXT, deliver_date TEXT, deliver_time TEXT,
+        bags INTEGER NOT NULL DEFAULT 0, items TEXT, unit_id INTEGER REFERENCES units(id) ON DELETE SET NULL,
+        price REAL, paid TEXT NOT NULL DEFAULT 'unpaid', driver_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        crew TEXT, van TEXT, notes TEXT, eta TEXT, track_token TEXT NOT NULL UNIQUE, created_by INTEGER);
+      CREATE INDEX IF NOT EXISTS jobs_collect ON jobs(collect_date);
+      CREATE INDEX IF NOT EXISTS jobs_deliver ON jobs(deliver_date);
+      CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status);
+      CREATE TABLE IF NOT EXISTS bags (
+        id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE, tag TEXT NOT NULL UNIQUE,
+        description TEXT, state TEXT NOT NULL DEFAULT 'booked');
+      CREATE TABLE IF NOT EXISTS job_events (
+        id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE, user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL, status TEXT, note TEXT, public INTEGER NOT NULL DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS job_events_job ON job_events(job_id);
+      PRAGMA user_version = 2;
     ");
   }
   if (!(int)$db->query('SELECT COUNT(*) FROM users')->fetchColumn()) {
