@@ -44,6 +44,8 @@ try {
     out(['ok' => true]);
   }
   if ($me['must_change'] && $action !== 'me') fail('Please set a new password first.', 403);
+  if ($me['role'] === 'driver' && !in_array($action, ['me', 'ops_meta', 'jobs', 'job', 'job_status', 'bag_save', 'calendar'], true)) fail('Drivers can only see their own jobs.', 403);
+  require __DIR__ . '/lib/ops_api.php'; // Operations actions (returns early when it handles one)
 
   switch ($action) {
     case 'me':
