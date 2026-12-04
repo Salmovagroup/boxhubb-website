@@ -20,6 +20,7 @@ const GUIDES: { href: string; title: string; text: string; img: ImageKey; cat: s
 ];
 
 const SECTIONS: [string, string[]][] = [
+  ["Luggage storage guides", ["Luggage"]],
   ["Storage guides", ["Storage"]],
   ["Planning your move", ["Planning", "Renters", "Specialist"]],
   ["Packing guides", ["Packing"]],
@@ -43,7 +44,7 @@ const card = (g: { href: string; title: string; text: string; img: ImageKey; cat
   </Link>
 );
 
-const CAT_IMG: Record<string, ImageKey> = { Packing: "packing", Costs: "van", "Area guides": "handshake", "London guides": "suitcases", "Business moves": "office", Storage: "unit", Planning: "family", Renters: "hallway", Specialist: "seniors", "Long distance": "van", Students: "suitcases" };
+const CAT_IMG: Record<string, ImageKey> = { Packing: "packing", Costs: "van", "Area guides": "handshake", "London guides": "suitcases", "Business moves": "office", Storage: "unit", Planning: "family", Renters: "hallway", Specialist: "seniors", "Long distance": "van", Students: "suitcases", Luggage: "suitcases" };
 
 export default function Page() {
   const sections: HubSection[] = [{ h2: "Latest guides", eyebrow: "Read now", body: <div className="blog-cards">{GUIDES.map(card)}</div> }];
@@ -65,7 +66,7 @@ export default function Page() {
           Moving tips and <mark>London guides</mark>
         </>
       }
-      lead="Practical advice from our removals team on planning, packing, costs, parking and settling into a new part of London."
+      lead="Practical advice from our team on luggage storage, travelling light, moving, packing and settling into a new part of London."
       sections={sections}
       items={GUIDES.map((g) => ({ name: g.title, path: g.href }))}
       faqs={{ max: 0 }}

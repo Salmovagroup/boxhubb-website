@@ -128,7 +128,7 @@ export function allPaths(): string[] {
 const pathSet = new Set<string>();
 export function pathExists(path: string) {
   if (!pathSet.size) allPaths().forEach((p) => pathSet.add(p));
-  return pathSet.has(path.split("#")[0]);
+  return pathSet.has(path.split(/[?#]/)[0]);
 }
 
 export function faqsFor(slug: string, limit = 12): Faq[] {
