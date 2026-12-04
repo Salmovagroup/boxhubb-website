@@ -33,7 +33,7 @@ textarea.in{min-height:84px;resize:vertical;line-height:1.5}
 .span2{grid-column:span 2}
 
 /* Sign in */
-.auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr)}
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr)}
 .auth-side{background:radial-gradient(1200px 600px at 10% 110%,rgba(114,163,3,.35),transparent 60%),var(--forest);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
 .auth-side img{width:190px;height:auto}
 .auth-side h1{font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em;max-width:460px}
