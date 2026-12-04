@@ -1,0 +1,14 @@
+---
+# cPanel Git deployment for the Boxhubb site.
+# cPanel keeps "main" checked out, so this fetches the ready built site from the live-site branch
+# and copies it into public_html. To publish an update: Git Version Control > Manage > Pull or Deploy >
+# Update from Remote, then Deploy HEAD Commit.
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    - export BUILD=$HOME/.boxhubb-live
+    - /usr/bin/git fetch --depth 1 origin live-site
+    - /bin/rm -rf $BUILD
+    - /bin/mkdir -p $BUILD
+    - /usr/bin/git archive FETCH_HEAD | /bin/tar -x -C $BUILD
+    - /bin/rsync -a --exclude=.cpanel.yml $BUILD/ $DEPLOYPATH
