@@ -12,7 +12,7 @@ export default function Page() {
       slug={SLUG}
       img="suitcases"
       schemaType="AboutPage"
-      lead={`${site.name} is a London removals company for homes and businesses. We pack, move and store, with one team looking after you from the first call to the last box.`}
+      lead={`${site.name} is a London luggage storage and removals company. We collect, store and deliver bags across London and its airports, and we move homes and businesses too, with one team looking after you from the first call to the last delivery.`}
       faqs={{ fallbackCategories: ["About Boxhubb London"], min: 3, max: 6 }}
       own={{
         "Our story": (

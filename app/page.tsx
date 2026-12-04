@@ -3,7 +3,6 @@ import Link from "next/link";
 import { CtaBand, FaqSection, Steps } from "@/components/blocks";
 import { Ctas, Icon, JsonLd } from "@/components/ui";
 import { areaBySlug } from "@/content/areas";
-import { routes } from "@/content/routes";
 import { luggageBySlug } from "@/content/luggage";
 import { faqs, findPage } from "@/lib/content";
 import { images } from "@/lib/images";
@@ -13,66 +12,74 @@ import { site } from "@/lib/site";
 
 export const metadata = metaFor("/");
 
-const HOME_FAQ_IDS = [1, 9, 48, 104, 34, 82];
-const SWAP = ["removals", "house moves", "office moves", "man and van"];
+const HOME_FAQ_IDS = [182, 183, 184, 186, 188, 191, 1, 9];
+const SWAP = ["luggage storage", "bag collection", "airport transfers", "left luggage"];
 const TOWNS = ["westminster", "kensington", "chelsea", "camden", "islington", "hackney", "shoreditch", "canary-wharf", "greenwich", "stratford", "clapham", "battersea", "wandsworth", "wimbledon", "richmond", "fulham", "hammersmith", "ealing", "hampstead", "croydon"];
 
 const need = [
-  { href: "/house-removals-london", icon: "home", title: "House removals", note: "Whole homes, any size" },
-  { href: "/flat-removals-london", icon: "building", title: "Flat removals", note: "Stairs, lifts and blocks" },
-  { href: "/man-and-van-london", icon: "sofa", title: "Man and van", note: "Single items, small loads" },
-  { href: "/office-removals-london", icon: "case", title: "Office removals", note: "Planned around your hours" },
+  { href: "/luggage-storage-london", icon: "bag", title: "Luggage storage", note: "Hours, days or months" },
+  { href: "/airport-luggage-storage-london", icon: "plane", title: "Airport luggage", note: "All five London airports" },
+  { href: "/hotel-and-airbnb-luggage-storage-london", icon: "building", title: "Hotel and Airbnb", note: "Check out, we collect" },
+  { href: "/house-removals-london", icon: "home", title: "Removals", note: "Homes and offices too" },
 ];
 
 const svc = [
   {
-    eyebrow: "Home moves",
-    img: "sofa" as const,
-    href: "/house-removals-london",
-    title: "Moving home? We do the heavy lifting",
-    text: "Flats, houses and single items, wrapped, protected and moved by a friendly uniformed team.",
-    links: ["/house-removals-london", "/flat-removals-london", "/man-and-van-london", "/long-distance-removals"],
-  },
-  {
-    eyebrow: "Business moves",
-    img: "office" as const,
-    href: "/office-removals-london",
-    title: "Office moves, handled end to end",
-    text: "Desks, IT equipment and documents labelled, moved and set up with minimal disruption to your working day.",
-    links: ["/office-removals-london", "/commercial-removals-london", "/it-relocation-london", "/shop-removals-london"],
-  },
-  {
-    eyebrow: "Packing and storage",
-    img: "packing" as const,
-    href: "/packing-services-london",
-    title: "Packing and storage when you need it",
-    text: "Proper boxes, paper and wrap, a full or part packing service, and storage if your dates do not line up.",
-    links: ["/packing-services-london", "/packing-materials-london", "/storage-london", "/storage-during-your-move"],
-  },
-  {
-    eyebrow: "Luggage and parcels",
+    eyebrow: "Luggage storage",
     img: "suitcases" as const,
     href: "/luggage-storage-london",
-    title: "Luggage stored and delivered to your door",
-    text: "Suitcases collected from your hotel or home, stored safely and brought to the airport, station or your next stay.",
-    links: ["/luggage-storage-london", "/luggage-collection-and-delivery-london", "/airport-luggage-storage-london", "/special-item-storage-london"],
+    title: "Your bags collected, stored and returned",
+    text: "Suitcases, backpacks and boxes picked up from your hotel, home or office, kept sealed and safe, and brought back when you need them.",
+    links: ["/luggage-storage-london", "/left-luggage-london", "/long-term-luggage-storage-london", "/special-item-storage-london"],
+  },
+  {
+    eyebrow: "Airports and travel",
+    img: "van" as const,
+    href: "/airport-luggage-storage-london",
+    title: "Luggage to and from every London airport",
+    text: "We meet you at Heathrow, Gatwick, Stansted, Luton or London City, or deliver your stored bags in time for your flight.",
+    links: ["/airport-luggage-storage-london", "/heathrow-luggage-storage", "/gatwick-luggage-storage", "/luggage-collection-and-delivery-london"],
+  },
+  {
+    eyebrow: "Hotels, hosts and business",
+    img: "handshake" as const,
+    href: "/hotel-and-airbnb-luggage-storage-london",
+    title: "Luggage storage for guests and businesses",
+    text: "An easy answer for hotel and Airbnb guests with time to kill, plus parcel and stock storage for London businesses.",
+    links: ["/hotel-and-airbnb-luggage-storage-london", "/parcel-storage-london", "/business-storage-london", "/storage-by-the-box"],
+  },
+  {
+    eyebrow: "Removals and storage",
+    img: "sofa" as const,
+    href: "/house-removals-london",
+    title: "Moving home or office? We do that too",
+    text: "The same careful team moves flats, houses and offices across London and the UK, with packing and storage if you need it.",
+    links: ["/house-removals-london", "/office-removals-london", "/man-and-van-london", "/storage-london"],
   },
 ];
 
 const who = [
-  { img: "family" as const, title: "Homeowners and renters", text: "House and flat moves, packed and protected.", href: "/sectors/homeowners-and-families" },
-  { img: "suitcases" as const, title: "Students", text: "Halls, house shares and summer storage.", href: "/sectors/students-and-universities" },
-  { img: "office" as const, title: "Businesses", text: "Office, shop and commercial removals.", href: "/sectors/corporate-offices" },
-  { img: "handshake" as const, title: "Landlords and agents", text: "A reliable partner for your tenants and clients.", href: "/sectors/landlords-and-letting-agents" },
+  { img: "suitcases" as const, title: "Travellers and visitors", text: "Explore London without your bags.", href: "/left-luggage-london" },
+  { img: "handshake" as const, title: "Hotels and Airbnb hosts", text: "Luggage storage for your guests.", href: "/hotel-and-airbnb-luggage-storage-london" },
+  { img: "family" as const, title: "Students", text: "Storage between terms and halls.", href: "/sectors/students-and-universities" },
+  { img: "sofa" as const, title: "Movers and renters", text: "Removals, packing and storage.", href: "/house-removals-london" },
 ];
 
 const compare: [string, string][] = [
-  ["One fixed price agreed before the day", "Hourly hire, fuel and extras on top"],
-  ["Packing service available", "You pack everything"],
-  ["Trained team does the heavy lifting", "You lift and load"],
-  ["Furniture wrapped and protected", "Borrowed blankets, if any"],
-  ["Parking suspensions planned for you", "You sort the parking"],
-  ["Goods in transit insurance", "Your own risk"],
+  ["Collected from your door", "You carry bags across London"],
+  ["Delivered to your hotel, home or airport", "You go back to collect them"],
+  ["No opening hours to work around", "Closes at a set time"],
+  ["Bags sealed, labelled and logged", "Varies by location"],
+  ["Hours, days, weeks or months", "Often short stays only"],
+  ["Real people on phone and WhatsApp", "An app or a shop counter"],
+];
+
+const AIRPORTS: [string, string][] = [
+  ["/heathrow-luggage-storage", "Heathrow"],
+  ["/gatwick-luggage-storage", "Gatwick"],
+  ["/stansted-luggage-storage", "Stansted"],
+  ["/luton-airport-luggage-storage", "Luton"],
+  ["/london-city-airport-luggage-storage", "London City"],
 ];
 
 const label = (href: string) => luggageBySlug.get(href)?.name ?? findPage(href)?.h1.replace(/ \| .*/, "").replace(/ in London$/i, "") ?? href;
@@ -82,7 +89,7 @@ export default function Home() {
   const towns = TOWNS.map((s) => areaBySlug.get(s)).filter((a): a is NonNullable<typeof a> => Boolean(a));
   return (
     <>
-      <JsonLd data={webPageSchema({ name: "Removals London | Boxhubb London", description: site.description, path: "/" })} />
+      <JsonLd data={webPageSchema({ name: "Luggage Storage London | Boxhubb London", description: site.description, path: "/" })} />
 
       <section className="hero">
         <div className="wrap">
@@ -98,20 +105,20 @@ export default function Home() {
                   {SWAP[0]}
                 </span>
                 <br />
-                handled with care.
+                collected from your door.
               </h1>
               <p className="lead">
-                From a single sofa to a full family home or office, our uniformed team packs, moves and protects your belongings across all 32 London boroughs. <mark>One fixed price, agreed before the day.</mark>
+                Check out, explore, then fly. We collect your suitcases from your hotel, home or office anywhere in London, store them safely and deliver them wherever you need them next, including all five London airports. <mark>One clear price before you book.</mark>
               </p>
-              <Ctas />
+              <Ctas quoteHref="/get-a-quote?s=luggage" quoteLabel="Book luggage storage" />
               <div className="row">
                 <span className="chip">
                   <Icon name="shield" />
-                  Fully insured
+                  Sealed and logged bags
                 </span>
                 <span className="chip">
-                  <Icon name="globe" />
-                  London and nationwide
+                  <Icon name="plane" />
+                  All London airports
                 </span>
                 <span className="chip">
                   <Icon name="check" />
@@ -120,7 +127,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-img">
-              <Image src={images.handshake.src} alt={images.handshake.alt} width={1200} height={900} priority sizes="(max-width: 980px) 100vw, 600px" />
+              <Image src={images.suitcases.src} alt={images.suitcases.alt} width={1200} height={900} priority sizes="(max-width: 980px) 100vw, 600px" />
               <div className="float f1">
                 <span className="ic">
                   <Icon name="bolt" />
@@ -132,11 +139,11 @@ export default function Home() {
               </div>
               <div className="float f2">
                 <span className="ic">
-                  <Icon name="globe" />
+                  <Icon name="bag" />
                 </span>
                 <span>
-                  <b>Nationwide</b>
-                  <small>London and across the UK</small>
+                  <b>Hours to months</b>
+                  <small>Store as long as you need</small>
                 </span>
               </div>
             </div>
@@ -159,7 +166,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mq" aria-label="Areas we serve">
+      <div className="mq" aria-label="Areas where we collect luggage">
         <div className="mq-t">
           {[...towns, ...towns].map((a, i) => (
             <Link key={`${a.slug}-${i}`} href={`/areas/${a.slug}`} tabIndex={i >= towns.length ? -1 : undefined} aria-hidden={i >= towns.length ? true : undefined}>
@@ -174,9 +181,9 @@ export default function Home() {
           <div className="grid g4">
             {[
               ["bolt", "15 minute response", "Our average reply time to calls, WhatsApp messages and quote requests."],
-              ["quote", "One fixed price", "Crew, van, fuel, materials, insurance, Congestion Charge and ULEZ all included."],
-              ["shield", "Fully insured", "Goods in transit and public liability cover on every move."],
-              ["globe", "London and nationwide", "Based in Covent Garden, moving customers to anywhere in the UK."],
+              ["bag", "We come to you", "Collection and delivery from any London address, so you never carry your bags across town."],
+              ["shield", "Sealed and logged", "Every bag is labelled, sealed at collection and returned only against your booking reference."],
+              ["plane", "Every London airport", "Heathrow, Gatwick, Stansted, Luton and London City, for arrivals, departures and layovers."],
             ].map(([i, t, d], n) => (
               <div key={t} className={`usp rv${n ? ` d${n}` : ""}`}>
                 <span className="ic">
@@ -197,7 +204,7 @@ export default function Home() {
           <div className="head rv">
             <span className="eyebrow">Our services</span>
             <h2>
-              <mark>Removals</mark>, <mark>storage</mark> and luggage services under one roof
+              <mark>Luggage storage</mark> first, with <mark>removals</mark> and storage when you need them
             </h2>
           </div>
           <div className="grid g4 svc4">
@@ -236,7 +243,7 @@ export default function Home() {
           <div className="head rv">
             <span className="eyebrow">Who we help</span>
             <h2>
-              Moving and storage for <mark>every kind of customer</mark>
+              Luggage storage for <mark>everyone visiting or living in London</mark>
             </h2>
           </div>
           <div className="grid g4">
@@ -258,10 +265,16 @@ export default function Home() {
 
       <Steps
         tint={false}
+        title="Luggage storage in three simple steps"
+        steps={[
+          ["Book in minutes", "Tell us how many bags, where to collect and where they need to go, by quote form, phone or WhatsApp. We reply within 15 minutes."],
+          ["We collect and store", "Our team collects from your door, seals and labels every bag and keeps it in a monitored facility."],
+          ["We deliver when you are ready", "Your bags come back to your hotel, home, station or airport at the time you choose."],
+        ]}
         after={
-          <Link className="btn btn-lime shine pulse" href="/get-a-quote">
+          <Link className="btn btn-lime shine pulse" href="/get-a-quote?s=luggage">
             <Icon name="quote" />
-            Start my free quote
+            Book luggage storage
             <Icon name="arr" className="arr" />
           </Link>
         }
@@ -269,15 +282,15 @@ export default function Home() {
 
       <section className="sec sec-tint">
         <div className="wrap split">
-          <Image className="photo rv" src={images.packing.src} alt={images.packing.alt} width={1200} height={900} sizes="(max-width: 980px) 100vw, 600px" />
+          <Image className="photo rv" src={images.hallway.src} alt={images.hallway.alt} width={1200} height={900} sizes="(max-width: 980px) 100vw, 600px" />
           <div className="rv" style={{ display: "flex", flexDirection: "column", gap: 22, alignItems: "flex-start" }}>
             <span className="eyebrow">Who we are</span>
             <h2>A London team that treats your things like our own</h2>
             <p className="lead">
-              Boxhubb brings <mark>removals, packing and storage</mark> together, so one team can pack, move and look after your belongings from the first box to the last delivery.
+              Boxhubb is a London <mark>luggage storage and removals</mark> company. The same trained team that moves homes collects, stores and delivers your bags, so they are handled with care from the first pick up to the last drop off.
             </p>
             <ul className="ticks">
-              {["Careful packing with proper materials", "One fixed price agreed before we start", "Uniformed, friendly movers", "Removals and storage from one company"].map((t) => (
+              {["Collection and delivery across all of London", "One clear price before you book", "Bags sealed, labelled and logged", "Luggage storage and removals from one company"].map((t) => (
                 <li key={t}>
                   <Icon name="check" />
                   {t}
@@ -295,25 +308,25 @@ export default function Home() {
       <section className="sec sec-forest on-dark">
         <div className="wrap nation">
           <div className="rv" style={{ display: "flex", flexDirection: "column", gap: 22, alignItems: "flex-start" }}>
-            <span className="eyebrow">Nationwide service</span>
+            <span className="eyebrow">Airport luggage</span>
             <h2>
-              Based in London. <mark>Moving the whole UK.</mark>
+              Land, explore, fly. <mark>We carry the bags.</mark>
             </h2>
-            <p className="lead">We move homes across London every day, and carry out long distance removals to and from anywhere in mainland Britain with the same crew door to door.</p>
-            <Link className="btn btn-lime shine" href="/long-distance-removals">
-              Long distance removals
+            <p className="lead">Arriving early or flying late? We meet you at the terminal, keep your bags while you see London and deliver them to your hotel, or bring stored bags to the airport in time for check in.</p>
+            <Link className="btn btn-lime shine" href="/airport-luggage-storage-london">
+              Airport luggage storage
               <Icon name="arr" className="arr" />
             </Link>
           </div>
           <div className="rv d1">
-            <p style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: ".24em", textTransform: "uppercase", color: "var(--lime)", marginBottom: 16 }}>Moves from London to, including</p>
+            <p style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: ".24em", textTransform: "uppercase", color: "var(--lime)", marginBottom: 16 }}>Airports we cover</p>
             <div className="cities">
-              {routes.slice(0, 12).map((r) => (
-                <Link key={r.slug} href={r.slug} style={{ padding: "10px 16px", border: "1px solid rgba(255,255,255,.2)", borderRadius: 999, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>
-                  {r.city}
+              {AIRPORTS.map(([href, name]) => (
+                <Link key={href} href={href} style={{ padding: "10px 16px", border: "1px solid rgba(255,255,255,.2)", borderRadius: 999, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>
+                  {name}
                 </Link>
               ))}
-              <span style={{ background: "var(--brand)", color: "#fff", borderColor: "var(--brand)" }}>+ everywhere in between</span>
+              <Link href="/hotel-and-airbnb-luggage-storage-london" style={{ background: "var(--brand)", color: "#fff", borderColor: "var(--brand)", padding: "10px 16px", borderRadius: 999, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>+ hotels, stations and homes</Link>
             </div>
           </div>
         </div>
@@ -324,16 +337,16 @@ export default function Home() {
           <div className="rv" style={{ display: "flex", flexDirection: "column", gap: 22, alignItems: "flex-start" }}>
             <span className="eyebrow">Why choose Boxhubb</span>
             <h2>
-              Easier than <mark>hiring a van</mark> and doing it yourself
+              Easier than a <mark>left luggage locker</mark>
             </h2>
-            <p className="lead">With van hire you do the packing, lifting, driving and parking. With Boxhubb, one trained team does it all for one fixed price.</p>
-            <Ctas />
+            <p className="lead">With a locker or shop drop point you still carry your bags there and back before it closes. With Boxhubb, your bags are collected from your door and delivered to the next one.</p>
+            <Ctas quoteHref="/get-a-quote?s=luggage" quoteLabel="Book luggage storage" />
           </div>
-          <div className="cmp rv d1" role="table" aria-label="Boxhubb compared with doing it yourself">
+          <div className="cmp rv d1" role="table" aria-label="Boxhubb compared with a left luggage locker">
             <div className="cmp-r cmp-h" role="row">
               <span role="columnheader">What you get</span>
               <span role="columnheader">Boxhubb</span>
-              <span role="columnheader">Do it yourself</span>
+              <span role="columnheader">Locker or drop point</span>
             </div>
             {compare.map(([a, b]) => (
               <div key={a} className="cmp-r" role="row">
@@ -350,37 +363,24 @@ export default function Home() {
       </section>
 
       <section className="sec sec-tint">
-        <div className="wrap">
-          <div className="head rv">
-            <span className="eyebrow">Removal prices guide</span>
+        <div className="wrap split" style={{ alignItems: "center" }}>
+          <Image className="photo rv" src={images.sofa.src} alt={images.sofa.alt} width={1200} height={900} sizes="(max-width: 980px) 100vw, 600px" />
+          <div className="rv" style={{ display: "flex", flexDirection: "column", gap: 22, alignItems: "flex-start" }}>
+            <span className="eyebrow">Removals too</span>
             <h2>
-              What does a <mark>London move</mark> cost?
+              Moving home or office? <mark>Same team, same care.</mark>
             </h2>
-            <p className="lead">Typical 2026 London prices by home size, from Compare My Move market data. Your Boxhubb price is fixed after a free survey, with everything included.</p>
-          </div>
-          <div className="grid g4">
-            {[
-              ["One bed flat", "£295 to £507"],
-              ["Two bed home", "£705 to £1,269"],
-              ["Three bed house", "£1,179 to £2,179"],
-              ["Four or five bed", "£1,650 to £3,454"],
-            ].map(([k, v], n) => (
-              <div key={k} className={`size rv${n ? ` d${n}` : ""}`}>
-                <b style={{ marginTop: 0 }}>{k}</b>
-                <div className="sq" style={{ fontSize: 26 }}>{v}</div>
-                <div className="bx">
-                  <i style={{ width: `${25 * (n + 1)}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="row rv" style={{ marginTop: 32 }}>
-            <Link className="btn btn-lime shine" href="/video-survey">
-              <Icon name="video" />
-              Book a free video survey
-            </Link>
-            <Link className="btn btn-line" href="/removal-prices-london">
-              Full London prices guide
+            <p className="lead">Boxhubb also moves flats, houses and offices across London and to anywhere in the UK, with packing, furniture assembly and storage, for one fixed price agreed before the day.</p>
+            <div className="slist" style={{ width: "100%" }}>
+              {["/house-removals-london", "/office-removals-london", "/man-and-van-london", "/removal-prices-london"].map((l) => (
+                <Link key={l} href={l}>
+                  {label(l)}
+                  <Icon name="arr" />
+                </Link>
+              ))}
+            </div>
+            <Link className="btn btn-dark" href="/get-a-quote?s=home">
+              Get a removals quote
               <Icon name="arr" className="arr" />
             </Link>
           </div>
@@ -392,9 +392,9 @@ export default function Home() {
           <div className="head rv">
             <span className="eyebrow">Areas we serve</span>
             <h2>
-              <mark>Removals</mark> across London
+              Luggage collection <mark>across London</mark>
             </h2>
-            <p className="lead">From central London to the suburbs, and nationwide. Choose your area to see how we work there.</p>
+            <p className="lead">We collect and deliver bags in every London borough, from central hotels to suburban homes. Choose your area to see how we work there.</p>
           </div>
           <div className="areas rv">
             {towns.map((a) => (

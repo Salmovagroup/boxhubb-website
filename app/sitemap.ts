@@ -11,7 +11,6 @@ const NOINDEX = new Set([
   "/login",
   "/reviews",
   "/terms-and-conditions",
-  "/blog",
   ...[...services, ...storagePages, ...extraLongDistance].filter((s) => s.needsConfirm).map((s) => s.slug),
 ]);
 

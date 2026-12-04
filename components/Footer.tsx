@@ -6,6 +6,18 @@ import { site } from "@/lib/site";
 
 const cols: { title: string; links: [string, string][] }[] = [
   {
+    title: "Luggage storage",
+    links: [
+      ["/luggage-storage-london", "Luggage storage London"],
+      ["/luggage-collection-and-delivery-london", "Luggage collection and delivery"],
+      ["/airport-luggage-storage-london", "Airport luggage storage"],
+      ["/heathrow-luggage-storage", "Heathrow luggage storage"],
+      ["/gatwick-luggage-storage", "Gatwick luggage storage"],
+      ["/left-luggage-london", "Left luggage"],
+      ["/hotel-and-airbnb-luggage-storage-london", "Hotel and Airbnb guests"],
+    ],
+  },
+  {
     title: "Removals",
     links: [
       ["/house-removals-london", "House removals"],
@@ -13,7 +25,6 @@ const cols: { title: string; links: [string, string][] }[] = [
       ["/man-and-van-london", "Man and van"],
       ["/furniture-removals-london", "Furniture removals"],
       ["/long-distance-removals", "Long distance removals"],
-      ["/student-removals-london", "Student removals"],
       ["/services", "All services"],
     ],
   },
@@ -25,9 +36,7 @@ const cols: { title: string; links: [string, string][] }[] = [
       ["/packing-services-london", "Packing service"],
       ["/storage-london", "Storage in London"],
       ["/storage-during-your-move", "Storage during your move"],
-      ["/luggage-storage-london", "Luggage storage"],
-      ["/luggage-collection-and-delivery-london", "Luggage delivery"],
-      ["/airport-luggage-storage-london", "Airport luggage storage"],
+      ["/storage-by-the-box", "Storage by the box"],
       ["/sectors", "Sectors we serve"],
     ],
   },
@@ -57,7 +66,7 @@ export function Footer() {
             <Link href="/" aria-label={`${site.name} home`}>
               <Image src="/images/boxhubb-logo-white.png" alt={`${site.legalName} Storage and Removals`} width={230} height={50} style={{ width: 230, height: "auto" }} />
             </Link>
-            <p style={{ fontSize: 14.5, color: "var(--mutedD)", maxWidth: 320 }}>Removals and storage for homes and businesses. London based, moving customers to anywhere in the UK.</p>
+            <p style={{ fontSize: 14.5, color: "var(--mutedD)", maxWidth: 320 }}>Luggage storage with collection and delivery across London and all five London airports, plus removals and storage for homes and businesses.</p>
             <div className="ft-c">
               <a href={site.phone.href}>
                 <Icon name="phone" />

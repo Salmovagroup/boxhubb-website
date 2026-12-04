@@ -15,7 +15,7 @@ const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "500", "600"
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `Removals London | Movers and Packers | ${site.name}`, template: `%s` },
+  title: { default: `Luggage Storage London | Collection and Delivery | ${site.name}`, template: `%s` },
   description: site.description,
   applicationName: site.name,
   formatDetection: { telephone: true, email: true, address: true },

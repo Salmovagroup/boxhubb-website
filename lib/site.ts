@@ -10,9 +10,9 @@ export const site = {
   legalName: "Boxhubb Ltd",
   companyNumber: "16780868", // Registered in England and Wales
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.boxhubb.com").replace(/\/$/, ""),
-  tagline: "London removals made simple, safe and stress free",
+  tagline: "London luggage storage, collected from your door",
   description:
-    "Boxhubb London is a removal company for homes and businesses across Greater London: house and flat removals, office moves, man and van, packing and storage.",
+    "Boxhubb London collects, stores and delivers luggage across London and to all five London airports, and moves homes and offices too: removals, man and van, packing and storage.",
   phone: {
     display: "07909 930555", // matches the approved design. TO CONFIRM: one main number for the whole site
     href: "tel:+447909930555",

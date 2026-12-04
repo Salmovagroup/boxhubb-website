@@ -6,7 +6,7 @@ const BUSINESS_ID = `${site.url}/#business`;
 export function businessSchema() {
   const s: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "MovingCompany",
+    "@type": ["SelfStorage", "MovingCompany"],
     "@id": BUSINESS_ID,
     name: site.name,
     url: site.url,
@@ -26,6 +26,7 @@ export function businessSchema() {
     hasMap: site.mapUrl,
     areaServed: { "@type": "City", name: "London" },
     priceRange: "££",
+    knowsAbout: ["Luggage storage", "Luggage collection and delivery", "Airport luggage storage", "Left luggage", "House removals", "Office removals", "Storage"],
   };
   if (site.openingHoursSpec)
     s.openingHoursSpecification = site.openingHoursSpec.map((o) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: o.days, opens: o.opens, closes: o.closes }));

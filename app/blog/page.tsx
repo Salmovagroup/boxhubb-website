@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HubPage, type HubSection } from "@/components/pages/hub";
-import { BLOG_POSTS_LIVE, blogs } from "@/lib/content";
+import { BLOG_POSTS_LIVE, writtenBlogs } from "@/lib/content";
 import { images, type ImageKey } from "@/lib/images";
 import { metaFor } from "@/lib/meta";
 
@@ -19,10 +19,14 @@ const GUIDES: { href: string; title: string; text: string; img: ImageKey; cat: s
 ];
 
 const SECTIONS: [string, string[]][] = [
+  ["Storage guides", ["Storage"]],
+  ["Planning your move", ["Planning", "Renters", "Specialist"]],
   ["Packing guides", ["Packing"]],
   ["Cost guides", ["Costs"]],
   ["London area guides", ["Area guides", "London guides"]],
+  ["Long distance moves", ["Long distance"]],
   ["Business moving guides", ["Business moves"]],
+  ["Student guides", ["Students"]],
 ];
 
 const card = (g: { href: string; title: string; text: string; img: ImageKey; cat: string }) => (
@@ -38,13 +42,13 @@ const card = (g: { href: string; title: string; text: string; img: ImageKey; cat
   </Link>
 );
 
-const CAT_IMG: Record<string, ImageKey> = { Packing: "packing", Costs: "van", "Area guides": "handshake", "London guides": "suitcases", "Business moves": "office", Storage: "unit" };
+const CAT_IMG: Record<string, ImageKey> = { Packing: "packing", Costs: "van", "Area guides": "handshake", "London guides": "suitcases", "Business moves": "office", Storage: "unit", Planning: "family", Renters: "hallway", Specialist: "seniors", "Long distance": "van", Students: "suitcases" };
 
 export default function Page() {
   const sections: HubSection[] = [{ h2: "Latest guides", eyebrow: "Read now", body: <div className="blog-cards">{GUIDES.map(card)}</div> }];
   if (BLOG_POSTS_LIVE)
     for (const [h2, cats] of SECTIONS) {
-      const posts = blogs.filter((b) => cats.includes(b.category));
+      const posts = writtenBlogs().filter((b) => cats.includes(b.category));
       if (posts.length)
         sections.push({
           h2,

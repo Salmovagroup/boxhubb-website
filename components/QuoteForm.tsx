@@ -170,7 +170,7 @@ export function QuoteForm() {
   const preset = params.get("s");
   const cat = params.get("c");
   const [q, setQ] = useState<State>(() => {
-    const st = fresh(preset && preset in SVC ? (preset as SvcKey) : "home");
+    const st = fresh(preset && preset in SVC ? (preset as SvcKey) : "luggage");
     if (st.svc === "luggage" && cat && LUGGAGE[cat]) st.opt = LUGGAGE[cat].n;
     return st;
   });
@@ -361,7 +361,7 @@ export function QuoteForm() {
         ) : (
           <>
             <div className="q-svc" role="group" aria-label="Choose a service">
-              {(Object.keys(SVC) as SvcKey[]).map((k) =>
+              {(["luggage", "home", "vanman", "office", "longdistance"] as SvcKey[]).map((k) =>
                 pick(q.svc === k, SVC[k].n, SVC[k].d, () => setQ((x) => ({ ...x, svc: k, opt: x.svc === k ? x.opt : "", sub: x.svc === k ? x.sub : "", items: x.svc === k ? x.items : {}, extras: x.svc === k ? x.extras : [] })), SVC[k].i),
               )}
             </div>

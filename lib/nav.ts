@@ -6,7 +6,7 @@ export const whoWeAreMenu: { title: string; links: RichLink[] }[] = [
   {
     title: "About Boxhubb",
     links: [
-      { href: "/who-we-are", label: "Our story", note: "A London removals team built on care", icon: "box" },
+      { href: "/who-we-are", label: "Our story", note: "A London luggage storage and removals team", icon: "box" },
       { href: "/reviews", label: "Customer reviews", note: "What London movers say about us", icon: "heart" },
       { href: "/insurance-and-guarantees", label: "Insurance and guarantees", note: "Cover on every move", icon: "shield" },
     ],
@@ -22,6 +22,19 @@ export const whoWeAreMenu: { title: string; links: RichLink[] }[] = [
 ];
 
 export const servicesMenu: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: "Luggage storage",
+    links: [
+      { href: "/luggage-storage-london", label: "Luggage storage" },
+      { href: "/luggage-collection-and-delivery-london", label: "Luggage delivery" },
+      { href: "/airport-luggage-storage-london", label: "Airport luggage" },
+      { href: "/left-luggage-london", label: "Left luggage" },
+      { href: "/long-term-luggage-storage-london", label: "Long term luggage" },
+      { href: "/special-item-storage-london", label: "Bikes, golf and instruments" },
+      { href: "/hotel-and-airbnb-luggage-storage-london", label: "Hotel and Airbnb guests" },
+      { href: "/parcel-storage-london", label: "Parcels and business" },
+    ],
+  },
   {
     title: "Home moves",
     links: [
@@ -67,19 +80,6 @@ export const servicesMenu: { title: string; links: { href: string; label: string
       { href: "/storage-by-the-box", label: "Storage by the box" },
     ],
   },
-  {
-    title: "Luggage and parcels",
-    links: [
-      { href: "/luggage-storage-london", label: "Luggage storage" },
-      { href: "/luggage-collection-and-delivery-london", label: "Luggage delivery" },
-      { href: "/airport-luggage-storage-london", label: "Airport luggage" },
-      { href: "/left-luggage-london", label: "Left luggage" },
-      { href: "/long-term-luggage-storage-london", label: "Long term luggage" },
-      { href: "/special-item-storage-london", label: "Bikes, golf and instruments" },
-      { href: "/hotel-and-airbnb-luggage-storage-london", label: "Hotel and Airbnb guests" },
-      { href: "/parcel-storage-london", label: "Parcels and business" },
-    ],
-  },
 ];
 
 export const areasMenu = regions.map((r) => ({
@@ -103,10 +103,10 @@ export const sectorsMenu: { title: string; links: RichLink[] }[] = [
   {
     title: "Business",
     links: [
+      { href: "/hotel-and-airbnb-luggage-storage-london", label: "Hotels and Airbnb hosts", note: "Luggage storage for your guests", icon: "key" },
       { href: "/sectors/corporate-offices", label: "Corporate offices", note: "Minimal downtime, labelled by desk", icon: "office" },
       { href: "/sectors/retail-and-shops", label: "Retail and shops", note: "Stock and fixtures moved out of hours", icon: "shop" },
       { href: "/sectors/hospitality", label: "Hospitality", note: "Restaurants, bars and hotels", icon: "cup" },
-      { href: "/sectors/healthcare-and-clinics", label: "Healthcare and clinics", note: "Careful, confidential moves", icon: "cross" },
     ],
   },
 ];
@@ -118,8 +118,8 @@ export const contactMenu: RichLink[][] = [
     { href: "/get-a-quote", label: "Get a free quote", note: "Takes about 60 seconds", icon: "pound" },
   ],
   [
+    { href: "/luggage-collection-and-delivery-london", label: "Luggage delivery", note: "Collected and delivered across London", icon: "pin" },
     { href: "/removal-prices-london", label: "Removal prices", note: "What a London move costs", icon: "calc" },
-    { href: "/parking-suspension-for-removals-london", label: "Parking suspensions", note: "Get the van outside your door", icon: "pin" },
     { href: "/insurance-and-guarantees", label: "Insurance", note: "What is covered on your move", icon: "shield" },
   ],
 ];

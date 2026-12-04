@@ -183,7 +183,7 @@ export function Header() {
               {item(
                 "services",
                 "Services",
-                <Mega eyebrow="Services" all={["/services", "View all services"]} tip={["Not sure which service you need?", "Talk to our team", "/contact"]} feature={<Feature img="sofa" title="Moving home? We do the heavy lifting" text="Share your postcodes and moving date for a free, no obligation quote." href="/get-a-quote" cta="Get a removals quote" />}>
+                <Mega eyebrow="Services" all={["/services", "View all services"]} tip={["Not sure which service you need?", "Talk to our team", "/contact"]} feature={<Feature img="suitcases" title="Bags collected from your door" text="Tell us how many bags and where to collect them. We reply within 15 minutes." href="/get-a-quote?s=luggage" cta="Book luggage storage" />}>
                   <div className="mcols c5">
                     {servicesMenu.map((g) => (
                       <div key={g.title}>
@@ -201,7 +201,7 @@ export function Header() {
               {item(
                 "areas",
                 "Areas",
-                <Mega eyebrow="Areas we serve" all={["/areas", "View all areas"]} tip={["Moving further than London?", "Long distance removals", "/long-distance-removals"]} feature={<Feature img="van" title="All 32 London boroughs and the City" text="Local crews who know the parking rules, lifts and loading bays." href="/areas" cta="Find your area" />}>
+                <Mega eyebrow="Areas we serve" all={["/areas", "View all areas"]} tip={["Flying in or out?", "Airport luggage storage", "/airport-luggage-storage-london"]} feature={<Feature img="van" title="All 32 London boroughs and the City" text="Luggage collection and removals from local teams who know every part of London." href="/areas" cta="Find your area" />}>
                   <div className="mcols c5">
                     {areasMenu.map((r) => (
                       <div key={r.title}>

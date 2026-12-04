@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import pagesRaw from "@/content/pages.json";
 import blogsRaw from "@/content/blogs.json";
 import faqsRaw from "@/content/faqs.json";
@@ -117,9 +119,11 @@ export const findPage = (slug: string) => bySlug.get(slug);
 export const findBlog = (slug: string) => blogBySlug.get(slug);
 
 /** Every internal URL that exists on the site, used to make sure we only ever link to real pages. */
-export const BLOG_POSTS_LIVE = false; // switch on when the blog articles are built (second pull request)
+export const BLOG_POSTS_LIVE = true; // articles live in content/posts/<slug>.md; only posts that have been written are published
+/** Blog posts from the plan whose article file exists in content/posts. */
+export const writtenBlogs = (): BlogPost[] => blogs.filter((b) => fs.existsSync(path.join(process.cwd(), "content", "posts", `${b.slug.replace(/^\/blog\//, "")}.md`)));
 export function allPaths(): string[] {
-  return [...pages.map((p) => p.slug), ...(BLOG_POSTS_LIVE ? blogs.map((b) => b.slug) : []), "/login"];
+  return [...pages.map((p) => p.slug), ...(BLOG_POSTS_LIVE ? writtenBlogs().map((b) => b.slug) : []), "/login"];
 }
 const pathSet = new Set<string>();
 export function pathExists(path: string) {

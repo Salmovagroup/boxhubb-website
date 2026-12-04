@@ -578,3 +578,4 @@ button.dock-m:after{content:"";position:absolute;top:2px;right:2px;width:12px;he
 @media (max-width:1180px) and (min-width:701px){.q-svc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.q-svc .pick:last-child{grid-column:1/-1}}
 .ft-credit a{margin-left:0!important;color:#fff!important;font-weight:700}.ft-credit a:hover{color:var(--lime)!important}
+.post-meta{margin-top:14px;font-size:14px;opacity:.85;font-weight:600}

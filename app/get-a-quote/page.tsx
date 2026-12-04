@@ -20,10 +20,10 @@ export default function Page() {
         crumbs={[{ name: "Free quote", href: SLUG }]}
         title={
           <>
-            Get your <mark>free removal quote</mark> in four quick steps
+            Get your <mark>free quote</mark> in four quick steps
           </>
         }
-        lead="Tell us about your move and we will reply with one clear, fixed price within 15 minutes. No obligation, and no hidden extras."
+        lead="Tell us about your bags or your move and we will reply with one clear price within 15 minutes. No obligation, and no hidden extras."
         ctas={false}
       />
       <section className="sec sec-tint" style={{ paddingTop: 56 }} aria-label="Quote form">

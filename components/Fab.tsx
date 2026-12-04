@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 type Msg = { who: "bot" | "me"; body: ReactNode; replies?: Reply[] };
 type Reply = "quote" | "removals" | "office" | "storage" | "human";
 
-const LABEL: Record<Reply, string> = { quote: "Get a quote", removals: "Removals", office: "Office moves", storage: "Storage", human: "Speak to our team" };
+const LABEL: Record<Reply, string> = { quote: "Get a quote", removals: "Removals", office: "Office moves", storage: "Luggage storage", human: "Speak to our team" };
 
 function answer(k: Reply): Msg {
   const wa = site.whatsapp.href;
@@ -26,7 +26,7 @@ function answer(k: Reply): Msg {
           </Link>
         </>
       ),
-      replies: ["removals", "office", "human"],
+      replies: ["storage", "removals", "human"],
     },
     removals: {
       who: "bot",
@@ -64,10 +64,13 @@ function answer(k: Reply): Msg {
       who: "bot",
       body: (
         <>
-          Need a gap between moving out and moving in? We can store your belongings and deliver them when you are ready.
+          We collect your bags from your hotel, home or office anywhere in London, store them safely and deliver them when and where you need them, including all five London airports.
           <br />
-          <Link className="btn btn-lime" href="/storage-during-your-move">
-            Storage during your move
+          <Link className="btn btn-lime" href="/get-a-quote?s=luggage">
+            Book luggage storage
+          </Link>
+          <Link className="btn btn-line" href="/luggage-storage-london">
+            How it works
           </Link>
         </>
       ),
@@ -144,7 +147,7 @@ export function Fab() {
   const toggle = (o: boolean) => {
     setChat(o);
     dismiss();
-    if (o && !msgs.length) bot({ who: "bot", body: "Hi, welcome to Boxhubb. How can we help you today?", replies: ["quote", "removals", "office", "storage", "human"] });
+    if (o && !msgs.length) bot({ who: "bot", body: "Hi, welcome to Boxhubb. How can we help you today?", replies: ["storage", "quote", "removals", "office", "human"] });
   };
 
   const pick = (k: Reply) => {
