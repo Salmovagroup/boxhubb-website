@@ -177,7 +177,7 @@ function crm_channel(array $a): string {
   if (!empty($a['gclid']) || !empty($a['gbraid']) || !empty($a['wbraid']) || ($src === 'google' && in_array($med, ['cpc', 'ppc', 'paid'], true))) return 'Google Ads';
   if (!empty($a['msclkid'])) return 'Bing Ads';
   if (!empty($a['fbclid']) || in_array($src, ['facebook', 'fb', 'instagram', 'ig', 'meta'], true) || preg_match('/(facebook|instagram)\./', $ref)) return in_array($med, ['cpc', 'paid', 'paid_social'], true) ? 'Facebook Ads' : 'Facebook / Instagram';
-  if ($src === 'gbp' || $src === 'google_business' || str_contains($ref, 'business.google')) return 'Google Business Profile';
+  if ($src === 'gbp' || $src === 'google_business' || strpos($ref, 'business.google') !== false) return 'Google Business Profile';
   if ($src !== '') return ucfirst($src) . ($med ? " ($med)" : '');
   if (preg_match('/(^|\.)(google|bing|duckduckgo|yahoo|ecosia)\./', $ref)) return 'Search engine (SEO)';
   if (preg_match('/(chatgpt|openai|perplexity|claude|gemini|copilot)/', $ref)) return 'AI assistant';

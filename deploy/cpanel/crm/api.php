@@ -150,7 +150,10 @@ try {
       if (!$old) fail('This lead was not found.', 404);
       if (array_key_exists('name', $set) && strlen($set['name']) < 2) fail('Please enter the customer name.');
       $changes = [];
-      foreach ($set as $k => $v) if ((string)$old[$k] !== (string)$v) $changes[$k] = $v;
+      foreach ($set as $k => $v) {
+        $same = $k === 'value' ? (($old[$k] === null) === ($v === null) && (float)$old[$k] === (float)$v) : (string)$old[$k] === (string)$v;
+        if (!$same) $changes[$k] = $v;
+      }
       if (!$changes) out(['ok' => true, 'id' => $id]);
       $changes['updated_at'] = $now;
       $db->prepare('UPDATE leads SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($changes))) . ' WHERE id = ?')->execute([...array_values($changes), $id]);
