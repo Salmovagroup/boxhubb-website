@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { attribution } from "@/lib/attribution";
 import { Icon } from "@/components/ui";
 import { site } from "@/lib/site";
 
@@ -276,7 +277,7 @@ export function QuoteForm() {
       const r = await fetch("/api/lead", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...q, service: lug ? `Luggage: ${q.opt}${q.sub ? `, ${q.sub}` : ""}` : s.n, itemsList: items, page: "/get-a-quote" }),
+        body: JSON.stringify({ ...q, service: lug ? `Luggage: ${q.opt}${q.sub ? `, ${q.sub}` : ""}` : s.n, itemsList: items, page: "/get-a-quote", attr: attribution() }),
       });
       ok = r.ok;
     } catch {}

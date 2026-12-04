@@ -37,7 +37,7 @@ export const site = {
   // The current boxhubb.com promises 24/7 customer support. TO CONFIRM: office and moving hours.
   hours: "24/7 customer support by phone and WhatsApp",
   openingHoursSpec: null as null | { days: string[]; opens: string; closes: string }[],
-  crmUrl: process.env.NEXT_PUBLIC_CRM_URL || "/login",
+  crmUrl: process.env.NEXT_PUBLIC_CRM_URL || "/crm/",
   social: [] as { name: string; url: string }[], // TO CONFIRM: Facebook, Instagram, LinkedIn, Google Business Profile URLs
   // Claims taken from the current boxhubb.com. Boxhubb must confirm each before launch (contract clause 7.2).
   claims: {

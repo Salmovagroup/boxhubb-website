@@ -10,16 +10,22 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Placeholder until the Boxhubb CRM is live. Set NEXT_PUBLIC_CRM_URL to send the Login button straight to it. */
+/** Old login address. The header Login button now goes straight to the CRM at /crm/; this page points staff there too. */
 export default function Page() {
   return (
     <>
-      <PageHero crumbs={[{ name: "Login", href: "/login" }]} title="Customer and team login" lead="Our online portal for customers, drivers and managers is on its way." badges={false} ctas={false} />
+      <PageHero crumbs={[{ name: "Login", href: "/login" }]} title="Customer and team login" lead="Boxhubb staff can sign in to the CRM below. Our customer portal is on its way." badges={false} ctas={false} />
       <section className="sec">
         <div className="wrap" style={{ maxWidth: 720 }}>
           <div className="q-card">
             <h2 style={{ fontSize: 26, marginBottom: 8 }}>Need something about your booking?</h2>
             <p style={{ color: "var(--muted)", marginBottom: 20 }}>Until the portal opens, our team can send your quote, booking confirmation and documents straight away.</p>
+            <div className="row" style={{ marginBottom: 28 }}>
+              <a className="btn btn-dark" href={site.crmUrl} rel="nofollow">
+                <Icon name="lock" />
+                Staff sign in
+              </a>
+            </div>
             <div className="row">
               <a className="btn btn-lime shine" href={site.phone.href}>
                 <Icon name="phone" />

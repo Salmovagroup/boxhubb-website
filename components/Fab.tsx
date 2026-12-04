@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui";
 import { site } from "@/lib/site";
+import { attribution } from "@/lib/attribution";
 
 type Msg = { who: "bot" | "me"; body: ReactNode; replies?: Reply[] };
 type Reply = "quote" | "removals" | "office" | "storage" | "human";
@@ -98,6 +99,47 @@ function answer(k: Reply): Msg {
   return a[k];
 }
 
+/** Call back request inside the chat: sends the visitor's message, name and number to the team (and the CRM). */
+function ChatLead({ msg, page }: { msg: string; page: string }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  const [err, setErr] = useState("");
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name.trim().length < 2) return setErr("Please enter your name.");
+    if (phone.replace(/\D/g, "").length < 9) return setErr("Please enter a valid phone number.");
+    setErr("");
+    setState("busy");
+    let ok = false;
+    try {
+      const r = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ form: "chat", name: name.trim(), phone: phone.trim(), msg, page, attr: attribution() }),
+      });
+      ok = r.ok;
+    } catch {}
+    try {
+      (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: "generate_lead", form: "chat" });
+    } catch {}
+    setState(ok ? "sent" : "error");
+  };
+  if (state === "sent") return <b>Thanks {name.trim().split(" ")[0]}, we have your message and will call you back within 15 minutes.</b>;
+  return (
+    <form className="chat-lead" onSubmit={submit}>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" autoComplete="name" />
+      <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" aria-label="Phone number" autoComplete="tel" inputMode="tel" />
+      {err ? <small role="alert">{err}</small> : null}
+      {state === "error" ? <small role="alert">Sorry, that did not send. Please use WhatsApp below.</small> : null}
+      <button className="btn btn-lime" disabled={state === "busy"}>
+        <Icon name="phone" />
+        {state === "busy" ? "Sending" : "Call me back"}
+      </button>
+    </form>
+  );
+}
+
 /** Floating quote button, call and chat buttons, the chat popup and the mobile quick bar. */
 export function Fab() {
   const pathname = usePathname();
@@ -109,6 +151,7 @@ export function Fab() {
   const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    attribution(); // note the landing page and source of this visit for the CRM
     const t = setTimeout(() => {
       let seen = false;
       try {
@@ -165,8 +208,8 @@ export function Fab() {
       who: "bot",
       body: (
         <>
-          Thanks. Tap below to send this to our team on WhatsApp and we will reply within 15 minutes.
-          <br />
+          Thanks. Leave your name and number and our team will call you back within 15 minutes, or send it on WhatsApp.
+          <ChatLead msg={t} page={pathname} />
           <a className="btn btn-lime" href={`${site.whatsapp.href}?text=${encodeURIComponent(t)}`} target="_blank" rel="noopener">
             <Icon name="chat" />
             Send on WhatsApp

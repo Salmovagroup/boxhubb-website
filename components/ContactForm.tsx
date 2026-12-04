@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { attribution } from "@/lib/attribution";
 import { Icon } from "@/components/ui";
 import { site } from "@/lib/site";
 
@@ -26,7 +27,7 @@ export function ContactForm() {
     setState("busy");
     let ok = false;
     try {
-      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, form: "contact", page: "/contact" }) });
+      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, form: "contact", page: "/contact", attr: attribution() }) });
       ok = r.ok;
     } catch {}
     setState(ok ? "sent" : "manual");

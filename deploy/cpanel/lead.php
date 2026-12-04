@@ -5,6 +5,7 @@
  * 1. The lead is emailed to LEAD_TO as a clear HTML email (plain text included), with Reply-To set to the customer.
  * 2. The customer gets a short confirmation email, with Reply-To set to Boxhubb.
  * 3. Every lead is also appended to a private CSV log outside public_html, so nothing is lost if an email bounces.
+ * 4. Every lead is saved in the Boxhubb CRM (Sales > Leads) at /crm/, before any email is sent.
  * If sending fails, the form shows WhatsApp and email buttons instead.
  */
 const LEAD_TO = 'boxhubblondon@gmail.com';
@@ -38,11 +39,13 @@ $name = $clean($d['name'] ?? '');
 $email = $clean($d['email'] ?? '');
 $phoneRaw = $clean($d['phone'] ?? '');
 $phone = preg_replace('/\D/', '', $phoneRaw);
-if (strlen($name) < 2 || strlen($phone) < 9 || !filter_var($email, FILTER_VALIDATE_EMAIL)) { http_response_code(422); echo '{"ok":false}'; exit; }
+$isChat = ($d['form'] ?? '') === 'chat'; // chat call back requests only ask for a name and number
+$hasEmail = (bool)filter_var($email, FILTER_VALIDATE_EMAIL);
+if (strlen($name) < 2 || strlen($phone) < 9 || (!$hasEmail && !$isChat)) { http_response_code(422); echo '{"ok":false}'; exit; }
 
-$isContact = ($d['form'] ?? '') === 'contact';
-$kind = $isContact ? 'Contact message' : 'Quote request';
-$service = $clean($d['service'] ?? ($isContact ? 'General enquiry' : 'Removal'));
+$isContact = ($d['form'] ?? '') === 'contact' || $isChat;
+$kind = $isChat ? 'Call back request' : ($isContact ? 'Contact message' : 'Quote request');
+$service = $clean($d['service'] ?? ($isChat ? 'Website chat' : ($isContact ? 'General enquiry' : 'Removal')));
 $first = explode(' ', $name)[0];
 
 // Readable labels for the fields the forms send.
@@ -54,6 +57,20 @@ $labels = [
   'extras' => 'Extras', 'other' => 'Other items', 'name' => 'Name', 'phone' => 'Phone', 'email' => 'Email',
   'contact' => 'Preferred contact', 'subject' => 'Subject', 'msg' => 'Message', 'message' => 'Message', 'notes' => 'Notes', 'page' => 'Sent from page',
 ];
+// Where the visitor came from (Google Ads, Google search, Facebook, direct...), worked out in the CRM layer.
+$attr = is_array($d['attr'] ?? null) ? $d['attr'] : [];
+
+// ---------- 4. Save to the CRM first, so the lead is kept even if email fails ----------
+$crmId = null;
+$crmChannel = '';
+try {
+  require_once __DIR__ . '/crm/lib/db.php';
+  $crmId = crm_add_web_lead($d, $isContact, $isChat);
+  $crmChannel = crm_channel($attr);
+} catch (Throwable $e) {
+  error_log('Boxhubb CRM lead save failed: ' . $e->getMessage());
+}
+
 $rows = [];
 foreach ($labels as $k => $label) {
   if (!isset($d[$k])) continue;
@@ -65,6 +82,8 @@ foreach ($labels as $k => $label) {
   if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) $v = date('D j M Y', strtotime($v));
   $rows[$label] = $v;
 }
+if ($crmChannel !== '') $rows['Came from'] = $crmChannel;
+if ($crmId) $rows['CRM reference'] = crm_ref($crmId);
 
 $esc = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 $host = preg_replace(['/^www\./', '/:\d+$/'], '', $_SERVER['HTTP_HOST'] ?? 'boxhubblondon.com');
@@ -83,7 +102,9 @@ $html = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-fami
   . '<div style="background:#fff;padding:18px 22px;border-radius:0 0 12px 12px">'
   . '<p style="margin:0 0 14px;color:#10240f">Reply to this email to answer <b>' . $esc($name) . '</b> directly, or contact them now:</p>'
   . '<p style="margin:0 0 18px"><a href="tel:+' . $esc($phone) . '" style="background:#72a303;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;margin-right:8px">Call ' . $esc($phoneRaw) . '</a>'
-  . '<a href="' . $esc($waCustomer) . '" style="background:#0f3a24;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700">WhatsApp</a></p>'
+  . '<a href="' . $esc($waCustomer) . '" style="background:#0f3a24;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;margin-right:8px">WhatsApp</a>'
+  . ($crmId ? '<a href="https://' . $esc($host) . '/crm/#/lead/' . $crmId . '" style="background:#fff;color:#0f3a24;border:2px solid #0f3a24;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700">Open in CRM</a>' : '')
+  . '</p>'
   . '<table style="width:100%;border-collapse:collapse;font-size:14px">' . $tr . '</table>'
   . '<p style="margin:16px 0 0;font-size:12px;color:#8a9680">Received ' . $esc($when) . ' via ' . $esc($host) . '</p>'
   . '</div></div></body></html>';
@@ -107,14 +128,15 @@ function send_mail($to, $subject, $html, $text, $from, $fromName, $replyTo) {
 }
 
 $subject = "$kind: $service from $name";
-$ok = send_mail(LEAD_TO, $subject, $html, $text, $from, BRAND . ' Website', "$name <$email>");
+$ok = send_mail(LEAD_TO, $subject, $html, $text, $from, BRAND . ' Website', $hasEmail ? "$name <$email>" : BRAND . ' <' . LEAD_TO . '>');
+if ($crmId) { try { crm_mark_emailed($crmId, (bool)$ok); } catch (Throwable $e) {} }
 
 // ---------- 2. Confirmation to the customer ----------
-if ($ok) {
+if ($ok && $hasEmail) {
   $tr = '';
-  foreach ($rows as $l => $v) if ($l !== 'Sent from page') $tr .= '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#5b6b52;width:38%;vertical-align:top">' . $esc($l) . '</td><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#10240f;font-weight:600">' . nl2br($esc($v)) . '</td></tr>';
+  foreach ($rows as $l => $v) if (!in_array($l, ['Sent from page', 'Came from', 'CRM reference'], true)) $tr .= '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#5b6b52;width:38%;vertical-align:top">' . $esc($l) . '</td><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#10240f;font-weight:600">' . nl2br($esc($v)) . '</td></tr>';
   $waText = "Hello Boxhubb, I just sent this enquiry on your website:\n\n";
-  foreach ($rows as $l => $v) if (!in_array($l, ['Sent from page'], true)) $waText .= "$l: $v\n";
+  foreach ($rows as $l => $v) if (!in_array($l, ['Sent from page', 'Came from', 'CRM reference'], true)) $waText .= "$l: $v\n";
   $waLink = WHATSAPP . '?text=' . rawurlencode($waText);
   $btn = 'display:inline-block;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;margin:4px 6px 4px 0';
   $ch = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif">'
@@ -136,7 +158,7 @@ if ($ok) {
     . '<p style="text-align:center;color:#8a9680;font-size:12px;margin:16px 0 0">' . BRAND . ' | Removals, storage and luggage services | <a href="https://' . $esc($host) . '" style="color:#5f8a02">' . $esc($host) . '</a><br>You are receiving this because you sent an enquiry on our website.</p>'
     . '</div></body></html>';
   $ct = "Thanks for your enquiry, $first!\nOur team will respond in the next 15 minutes.\n\nHere is a copy of what you sent:\n\n";
-  foreach ($rows as $l => $v) if ($l !== 'Sent from page') $ct .= "$l: $v\n";
+  foreach ($rows as $l => $v) if (!in_array($l, ['Sent from page', 'Came from', 'CRM reference'], true)) $ct .= "$l: $v\n";
   $ct .= "\nWant an even faster reply? Send it on WhatsApp: $waLink\nOr call " . PHONE . ".\n\nTo add anything, reply to this email.\n\nThe " . BRAND . " team";
   send_mail($email, 'Thanks for your enquiry | ' . BRAND, $ch, $ct, $from, BRAND, BRAND . ' <' . LEAD_TO . '>');
 }
@@ -152,5 +174,7 @@ if ($fh = @fopen($csv, 'a')) {
   fclose($fh);
 }
 
+// A lead saved in the CRM counts as received, even if the email alert failed.
+$ok = $ok || $crmId;
 http_response_code($ok ? 200 : 502);
 echo json_encode(['ok' => (bool)$ok]);
