@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+
+Host: https://www.boxhubb.com
+Sitemap: https://www.boxhubb.com/sitemap.xml
