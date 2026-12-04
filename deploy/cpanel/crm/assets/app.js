@@ -162,8 +162,7 @@
 
   /* ---------- app shell ---------- */
   const SOON = [
-    ["Operations", [["bag", "Luggage bookings"], ["truck", "Removal jobs"], ["cal", "Calendar"], ["nav", "Live tracking"], ["box", "Storage units"]]],
-    ["Customers and money", [["users", "Customers"], ["file", "Quotes"], ["pound", "Invoices"], ["receipt", "Expenses and receipts"]]],
+    ["Customers and money", [["users", "Customers"], ["file", "Quotes"], ["pound", "Invoices"], ["receipt", "Expenses"]]],
     ["Team", [["truck", "Crew and vans"], ["phone", "Dialer"], ["chat", "WhatsApp and SMS"], ["msgs", "Team chat"], ["check", "Tasks"], ["chart", "Reports"], ["cog", "Settings"]]],
   ];
   function shell() {
@@ -171,20 +170,30 @@
     $app.innerHTML = `<div class="shell">
       <aside class="side" id="side" aria-label="Main menu">
         <div class="logo"><img src="/images/boxhubb-logo-white.png" alt="Boxhubb London"><small>CRM</small></div>
-        <nav class="nav">
+        <nav class="nav">${isDriver() ? `
+          <h4>My work</h4>
+          <a href="#/myjobs" data-r="myjobs">${ic("truck")} My jobs</a>
+          <a href="#/calendar" data-r="calendar">${ic("cal")} Calendar</a>` : `
           <h4>Sales</h4>
           <a href="#/sales" data-r="sales">${ic("grid")} Sales overview</a>
           <a href="#/leads" data-r="leads">${ic("inbox")} Leads <span class="badge" id="nb" hidden></span></a>
           <a href="#/pipeline" data-r="pipeline">${ic("cols")} Pipeline</a>
-          ${SOON.map(([g, items]) => `<h4>${h(g)}</h4>` + items.map(([i, n]) => `<span class="off" aria-disabled="true" title="Coming soon">${ic(i)} ${h(n)} <em>Soon</em></span>`).join("")).join("")}
+          <h4>Operations</h4>
+          <a href="#/ops" data-r="ops">${ic("grid")} Today</a>
+          <a href="#/bookings" data-r="bookings">${ic("bag")} Luggage bookings</a>
+          <a href="#/removals" data-r="removals">${ic("truck")} Removal jobs</a>
+          <a href="#/calendar" data-r="calendar">${ic("cal")} Calendar</a>
+          <a href="#/tracking" data-r="tracking">${ic("nav")} Live tracking</a>
+          <a href="#/units" data-r="units">${ic("box")} Storage units</a>
+          ${SOON.map(([g, items]) => `<h4>${h(g)}</h4>` + items.map(([i, n]) => `<span class="off" aria-disabled="true" title="Coming soon">${ic(i)} ${h(n)} <em>Soon</em></span>`).join("")).join("")}`}
         </nav>
       </aside>
       <div class="main">
         <header class="top">
           <button class="btn btn-line btn-sm menu-btn" id="mb" aria-label="Open menu">${ic("menu")}</button>
           <h1 id="ttl">Sales</h1>
-          <form class="search" id="sf" role="search"><svg class="i" viewBox="0 0 24 24">${I.search}</svg><input class="in" id="sq" placeholder="Search name, phone, email, BX ref" aria-label="Search leads"></form>
-          <button class="btn btn-brand" id="nl" aria-label="New lead">${ic("plus")} <span class="lbl">New lead</span></button>
+          ${isDriver() ? "" : `<form class="search" id="sf" role="search"><svg class="i" viewBox="0 0 24 24">${I.search}</svg><input class="in" id="sq" placeholder="Search name, phone, email, BX ref" aria-label="Search leads"></form>
+          <button class="btn btn-brand" id="nl" aria-label="New lead">${ic("plus")} <span class="lbl">New lead</span></button>`}
           <div class="user"><button id="ub" aria-haspopup="true" aria-expanded="false"><span class="av">${h(initials(me.name))}</span></button>
             <div class="pop" id="up">
               <div class="who"><b>${h(me.name)}</b><div class="muted small">${h(me.username)} · ${h(S.roles[me.role] || me.role)}</div></div>
@@ -200,6 +209,7 @@
     document.addEventListener("click", (e) => { if (!side.contains(e.target)) side.classList.remove("on"); const up = document.getElementById("up"); if (up && !e.target.closest(".user")) { up.classList.remove("on"); document.getElementById("ub").setAttribute("aria-expanded", "false"); } });
     document.getElementById("ub").onclick = () => { const up = document.getElementById("up"); const on = up.classList.toggle("on"); document.getElementById("ub").setAttribute("aria-expanded", String(on)); };
     document.getElementById("lo").onclick = logout;
+    if (isDriver()) return;
     document.getElementById("nl").onclick = () => leadModal();
     document.getElementById("sf").onsubmit = (e) => { e.preventDefault(); S.filters.q = document.getElementById("sq").value.trim(); S.filters.stage = S.filters.q ? "" : "open"; location.hash = "#/leads"; route(true); };
   }
@@ -220,15 +230,24 @@
 
   /* ---------- router ---------- */
   async function route(keepScroll) {
-    const hsh = location.hash || "#/sales";
+    const hsh = location.hash || (isDriver() ? "#/myjobs" : "#/sales");
     const [, name, arg] = hsh.split("/");
-    document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.r === name || (name === "lead" && a.dataset.r === "leads")));
+    document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.r === name || (name === "lead" && a.dataset.r === "leads") || (name === "job" && a.dataset.r === (isDriver() ? "myjobs" : "bookings"))));
     document.getElementById("side").classList.remove("on");
     document.getElementById("up").classList.remove("on");
     page().innerHTML = '<div class="spin">Loading…</div>';
     if (!keepScroll) window.scrollTo(0, 0);
     try {
-      if (name === "leads") await viewLeads();
+      if (isDriver() && !["myjobs", "job", "calendar", "account"].includes(name)) await viewJobs("");
+      else if (name === "myjobs") await viewJobs("");
+      else if (name === "job" && arg) await viewJob(Number(arg));
+      else if (name === "ops") await viewOpsToday();
+      else if (name === "bookings") await viewJobs("luggage");
+      else if (name === "removals") await viewJobs("removal");
+      else if (name === "calendar") await viewCalendar();
+      else if (name === "tracking") await viewTracking();
+      else if (name === "units") await viewUnits();
+      else if (name === "leads") await viewLeads();
       else if (name === "pipeline") await viewPipeline();
       else if (name === "lead" && arg) await viewLead(Number(arg));
       else if (name === "account") viewAccount();
@@ -435,6 +454,7 @@
           </div>
         </div>
         <div class="stages" style="margin-top:16px" role="group" aria-label="Stage">${order.map((k, i) => `<button data-st="${k}" class="${k === l.stage ? "on" + (k === "lost" ? " lost" : "") : i < idx && l.stage !== "lost" ? "done" : ""}">${h(S.stages[k])}</button>`).join("")}</div>
+        <div class="row" style="margin-top:12px"><button class="btn btn-brand btn-sm" id="cb">${ic("cal")} Create booking</button><span class="muted small">Turns this lead into a ${l.category === "removals" ? "removal job" : "luggage booking"} and marks it Booked.</span></div>
         ${l.stage === "lost" && l.lost_reason ? `<p class="muted small" style="margin-top:8px">Lost because: ${h(l.lost_reason)}</p>` : ""}
       </section>
       <div class="cols">
@@ -486,6 +506,7 @@
       setTimeout(() => { const b = nf.querySelector(`[data-k="${a.dataset.log}"]`); if (b) b.click(); nf.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
     }));
     document.getElementById("ed").onclick = () => leadModal(l);
+    document.getElementById("cb").onclick = () => jobModal(null, { lead_id: l.id, kind: l.category === "removals" ? "removal" : l.category === "storage" ? "storage" : "luggage", name: l.name, phone: l.phone, email: l.email, service: l.service, collect_addr: l.from_addr, deliver_addr: l.to_addr, collect_date: l.job_date, collect_time: l.time_slot, deliver_date: l.return_date, bags: l.bags || 0, items: l.items, price: l.value, notes: l.message });
     const del = document.getElementById("del");
     if (del) del.onclick = async () => {
       if (!window.confirm(`Delete ${l.name} (${ref(l.id)}) and all its notes? This cannot be undone.`)) return;
@@ -612,6 +633,295 @@
     };
   }
 
+  /* ================= OPERATIONS ================= */
+  const FLOW = { luggage: ["scheduled", "to_collect", "collected", "stored", "to_deliver", "completed"], storage: ["scheduled", "to_collect", "collected", "stored", "to_deliver", "completed"], removal: ["scheduled", "to_collect", "collected", "to_deliver", "completed"] };
+  const jl = (j, s) => ((S.ops.labels[j.kind] || S.ops.labels.luggage)[s || j.status] || s || j.status);
+  const jref = (id) => "BXJ-" + (1000 + Number(id));
+  const jsPill = (j) => `<span class="pill js-${h(j.status)}">${h(jl(j))}</span>`;
+  const kindPill = (k) => `<span class="pill ct-${k === "removal" ? "removals" : k}">${h({ luggage: "Luggage", removal: "Removal", storage: "Storage" }[k] || k)}</span>`;
+  const mapHref = (a) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(a || "");
+  const trackUrl = (j) => location.origin + "/crm/track.php?t=" + j.track_token;
+  const isDriver = () => S.me && S.me.role === "driver";
+  const nextStatus = (j) => { const f = FLOW[j.kind] || FLOW.luggage; const i = f.indexOf(j.status); return i >= 0 && i < f.length - 1 ? f[i + 1] : null; };
+  const whenTxt = (d, t) => (d ? dOnly(d) + (t ? ", " + t : "") : "");
+
+  async function viewOpsToday(day) {
+    day = day || todayYmd();
+    setTitle("Operations today");
+    const s = await api("ops_today", undefined, { day });
+    const shift = (n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    page().innerHTML = `
+      <div class="kpis">
+        <div class="card kpi"><b>${s.collections}</b><span>Collections ${day === todayYmd() ? "today" : "this day"}</span></div>
+        <div class="card kpi"><b>${s.deliveries}</b><span>Deliveries ${day === todayYmd() ? "today" : "this day"}</span></div>
+        <a class="card kpi" href="#/tracking"><b>${s.onRoad}</b><span>Drivers on the road</span></a>
+        <a class="card kpi" href="#/units"><b>${s.bagsStored}</b><span>Bags in storage</span></a>
+        <a class="card kpi ${s.unassigned || s.overdue ? "alert" : ""}" href="#/bookings"><b>${s.unassigned}</b><span>Jobs with no driver${s.overdue ? ` · ${s.overdue} overdue` : ""}</span></a>
+      </div>
+      <section class="card"><div class="card-h"><h2>Run sheet for ${h(dOnly(day))}</h2>
+        <button class="btn btn-line btn-sm" data-d="${shift(-1)}">Previous day</button><button class="btn btn-line btn-sm" data-d="${todayYmd()}">Today</button><button class="btn btn-line btn-sm" data-d="${shift(1)}">Next day</button>
+        <button class="btn btn-line btn-sm" id="prt">Print</button></div>
+        ${runSheet(s.jobs, day)}</section>`;
+    page().querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => viewOpsToday(b.dataset.d).catch((e) => toast(h(e.message)))));
+    document.getElementById("prt").onclick = () => window.print();
+    bindRows();
+  }
+  function runSheet(jobs, day) {
+    if (!jobs.length) return '<div class="empty"><b>Nothing booked</b>No collections or deliveries on this day.</div>';
+    return `<table class="tbl"><thead><tr><th>Job</th><th>Task</th><th>Time</th><th>Address</th><th>Bags</th><th>Driver</th><th>Status</th></tr></thead><tbody>
+      ${jobs.map((j) => { const col = j.collect_date === day && ["scheduled", "to_collect"].includes(j.status); return `<tr class="lead" data-job="${j.id}" tabindex="0">
+        <td><div class="nm">${h(j.name)}</div><div class="sub">${jref(j.id)} · ${kindPill(j.kind)}</div></td>
+        <td><b>${col ? (j.kind === "removal" ? "Load" : "Collect") : "Deliver"}</b></td>
+        <td>${h((col ? j.collect_time : j.deliver_time) || "Any time")}</td>
+        <td><div class="sub">${h(col ? j.collect_addr : j.deliver_addr)}</div></td>
+        <td>${j.bags ? j.bags + " bag" + (j.bags == 1 ? "" : "s") : ""}${j.unit ? `<div class="sub">${h(j.unit)}</div>` : ""}</td>
+        <td>${j.driver ? h(j.driver) : '<span class="err">None</span>'}${j.van ? `<div class="sub">${h(j.van)}</div>` : ""}</td>
+        <td>${jsPill(j)}</td></tr>`; }).join("")}</tbody></table>`;
+  }
+  function bindRows() {
+    page().querySelectorAll("tr[data-job]").forEach((tr) => {
+      tr.onclick = () => (location.hash = "#/job/" + tr.dataset.job);
+      tr.onkeydown = (e) => { if (e.key === "Enter") tr.onclick(); };
+    });
+  }
+
+  S.jf = { status: "active", q: "" };
+  async function viewJobs(kind) {
+    const titles = { luggage: "Luggage bookings", removal: "Removal jobs", "": isDriver() ? "My jobs" : "All bookings" };
+    setTitle(titles[kind] || "Bookings");
+    const f = S.jf;
+    const { jobs } = await api("jobs", undefined, { kind, status: f.status, q: f.q });
+    const st = [["active", "Active"], ["scheduled", "Booked"], ["stored", "In storage"], ["completed", "Done"], ["cancelled", "Cancelled"], ["all", "All"]];
+    page().innerHTML = `
+      <div class="filters">
+        ${st.map(([k, n]) => `<button class="chip ${f.status === k ? "on" : ""}" data-s="${k}">${h(n)}</button>`).join("")}
+        <form id="jsf" role="search" style="flex:1 1 220px;max-width:340px"><input class="in" id="jsq" value="${h(f.q)}" placeholder="Name, BXJ ref or bag tag" aria-label="Search bookings" style="min-height:34px"></form>
+        ${isDriver() ? "" : `<button class="btn btn-brand btn-sm" id="nj" style="margin-left:auto">${ic("plus")} New ${kind === "removal" ? "removal job" : "booking"}</button>`}
+      </div>
+      <section class="card" style="overflow:auto">${jobs.length ? `<table class="tbl"><thead><tr><th>Customer</th><th>${kind === "removal" ? "Moving day" : "Collection"}</th><th>${kind === "removal" ? "Delivery" : "Delivery or return"}</th><th>Bags</th><th class="hide-m">Driver</th><th>Status</th></tr></thead><tbody>
+        ${jobs.map((j) => `<tr class="lead" data-job="${j.id}" tabindex="0">
+          <td><div class="nm">${h(j.name)}</div><div class="sub">${jref(j.id)} · ${h(j.service || "")}</div>${kind ? "" : `<div style="margin-top:3px">${kindPill(j.kind)}</div>`}</td>
+          <td>${h(whenTxt(j.collect_date, j.collect_time)) || '<span class="sub">None</span>'}<div class="sub">${h(j.collect_addr || "")}</div></td>
+          <td>${h(whenTxt(j.deliver_date, j.deliver_time)) || '<span class="sub">To be arranged</span>'}<div class="sub">${h(j.deliver_addr || "")}</div></td>
+          <td>${j.bags ? j.bags + " bag" + (j.bags == 1 ? "" : "s") : ""}${j.unit ? `<div class="sub">${h(j.unit)}</div>` : ""}</td>
+          <td class="hide-m">${j.driver ? h(j.driver) : '<span class="sub">Not assigned</span>'}</td>
+          <td>${jsPill(j)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty"><b>No bookings here</b>${isDriver() ? "Jobs the office gives you will appear here." : "Create one from a booked lead, or with the New booking button."}</div>`}</section>`;
+    page().querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { f.status = b.dataset.s; route(true); }));
+    document.getElementById("jsf").onsubmit = (e) => { e.preventDefault(); f.q = document.getElementById("jsq").value.trim(); if (f.q) f.status = "all"; route(true); };
+    const nj = document.getElementById("nj");
+    if (nj) nj.onclick = () => jobModal(null, { kind: kind || "luggage" });
+    bindRows();
+  }
+
+  async function viewJob(id) {
+    const { job: j, bags, events } = await api("job", undefined, { id });
+    setTitle(`${j.name} · ${jref(j.id)}`);
+    const flow = FLOW[j.kind] || FLOW.luggage;
+    const idx = flow.indexOf(j.status);
+    const nx = nextStatus(j);
+    const back = isDriver() ? "#/myjobs" : j.kind === "removal" ? "#/removals" : "#/bookings";
+    const target = ["scheduled", "to_collect"].includes(j.status) ? j.collect_addr : j.deliver_addr;
+    const trackMsg = `Hello ${String(j.name).split(" ")[0]}, here is the live tracking link for your Boxhubb booking ${jref(j.id)}: ${trackUrl(j)}`;
+    page().innerHTML = `
+      <div><a href="${back}" class="btn btn-ghost btn-sm">${ic("back")} Back</a></div>
+      <section class="card card-b">
+        <div class="lead-h">
+          <span class="av" style="width:48px;height:48px;font-size:16px">${h(initials(j.name))}</span>
+          <div><h2>${h(j.name)}</h2><div class="meta">${jsPill(j)} ${kindPill(j.kind)} <span>${jref(j.id)}</span>${j.service ? `<span>· ${h(j.service)}</span>` : ""}${j.lead_id && !isDriver() ? ` <a href="#/lead/${j.lead_id}">· Lead ${ref(j.lead_id)}</a>` : ""}</div></div>
+          <div class="acts">
+            ${j.phone ? `<a class="btn btn-dark" href="tel:${h(phoneHref(j.phone))}">${ic("phone")} Call</a><a class="btn btn-wa" href="${h(waHref(j.phone))}" target="_blank" rel="noopener">${ic("chat")} WhatsApp</a>` : ""}
+            ${target ? `<a class="btn btn-line" href="${h(mapHref(target))}" target="_blank" rel="noopener">${ic("nav")} Directions</a>` : ""}
+          </div>
+        </div>
+        ${j.status === "cancelled" ? '<p class="err" style="margin-top:12px">This booking is cancelled.</p>' : `<div class="stages" style="margin-top:16px;grid-template-columns:repeat(${flow.length},minmax(0,1fr))" role="group" aria-label="Status">${flow.map((k, i) => `<button data-js="${k}" class="${k === j.status ? "on" : i < idx ? "done" : ""}">${h(jl(j, k))}</button>`).join("")}</div>`}
+        ${nx && j.status !== "cancelled" ? `<div class="row" style="margin-top:12px"><button class="btn btn-brand" data-js="${nx}">${ic("check")} Mark as: ${h(jl(j, nx))}</button><span class="muted small">The customer's tracking page updates straight away.</span></div>` : ""}
+      </section>
+      <div class="cols">
+        <div style="display:grid;gap:18px">
+          <section class="card"><div class="card-h"><h2>Booking</h2>${isDriver() ? "" : `<button class="btn btn-line btn-sm" id="ej">${ic("note")} Edit</button>`}</div>
+            <div class="card-b"><dl class="kv">${[
+              [j.kind === "removal" ? "Moving day" : "Collection", whenTxt(j.collect_date, j.collect_time)], [j.kind === "removal" ? "From" : "Collect from", j.collect_addr],
+              [j.kind === "removal" ? "Delivery" : "Delivery or return", whenTxt(j.deliver_date, j.deliver_time)], [j.kind === "removal" ? "To" : "Deliver to", j.deliver_addr],
+              ["Bags", j.bags || ""], ["Items", j.items], ["Stored in", j.unit ? j.unit + (j.unit_name ? " (" + j.unit_name + ")" : "") : ""],
+              ["Driver", j.driver], ["Crew", j.crew], ["Van", j.van], ["Phone", j.phone], ["Email", j.email],
+              ...(isDriver() ? [] : [["Price", money(j.price)], ["Payment", S.ops.paid[j.paid]]]),
+            ].filter(([, v]) => v !== "" && v != null).map(([k, v]) => `<dt>${h(k)}</dt><dd>${h(v)}</dd>`).join("")}</dl>
+            ${j.notes ? `<div class="msgbox"><b>Notes</b>\n${h(j.notes)}</div>` : ""}</div></section>
+          ${bags.length ? `<section class="card"><div class="card-h"><h2>Bag tags</h2><button class="btn btn-line btn-sm" id="pl">Print labels</button></div>
+            <div class="card-b"><div class="tags">${bags.map((b) => `<div class="tag"><b>${h(b.tag)}</b><input class="in" data-bag="${b.id}" value="${h(b.description || "")}" placeholder="e.g. Black suitcase" aria-label="Description for ${h(b.tag)}"><span class="pill bag-${h(b.state)}">${h({ booked: "Booked", in: "With us", out: "Returned" }[b.state] || b.state)}</span></div>`).join("")}</div>
+            <p class="muted small" style="margin-top:8px">Write each tag on the bag label. Descriptions save when you leave the box.</p></div></section>` : ""}
+        </div>
+        <div style="display:grid;gap:18px">
+          ${isDriver() ? "" : `<section class="card"><div class="card-h"><h2>Customer tracking link</h2></div><div class="card-b" style="display:grid;gap:10px">
+            <input class="in" readonly value="${h(trackUrl(j))}" id="tu" aria-label="Tracking link">
+            <div class="row">${j.phone ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${h(waHref(j.phone))}?text=${encodeURIComponent(trackMsg)}">${ic("chat")} Send by WhatsApp</a>` : ""}${j.email ? `<a class="btn btn-line btn-sm" href="mailto:${h(j.email)}?subject=${encodeURIComponent("Track your Boxhubb booking " + jref(j.id))}&body=${encodeURIComponent(trackMsg)}">${ic("mail")} Email</a>` : ""}<button class="btn btn-line btn-sm" id="cp">Copy</button><a class="btn btn-ghost btn-sm" href="${h(trackUrl(j))}" target="_blank" rel="noopener">Open</a></div></div></section>`}
+          <section class="card"><div class="card-h"><h2>Updates</h2></div><div class="card-b">
+            <form id="uf" style="display:grid;gap:8px">
+              <textarea class="in" name="note" placeholder="e.g. Running 15 minutes late, or Bags handed to hotel reception"></textarea>
+              <div class="grid2"><label class="f">Expected time (shown to customer)<input class="in" name="eta" value="${h(j.eta || "")}" placeholder="e.g. 2:30pm to 3pm"></label>
+              <label class="row" style="font-weight:600;font-size:13px;align-self:end"><input type="checkbox" name="pub" checked> Show this update to the customer</label></div>
+              <div><button class="btn btn-dark btn-sm">Post update</button></div></form>
+            <div class="tl" style="margin-top:12px">${events.map((e) => `<div class="tl-i ${e.status ? "k-stage" : "k-note"}"><span class="tl-ic">${ic(e.status ? "flag" : "note")}</span><div><div class="tl-b">${h(e.note || "")}</div><div class="tl-m">${h(e.user || "Boxhubb CRM")} · ${h(dt(e.created_at))}${e.public == 1 ? " · Customer can see this" : ""}</div></div></div>`).join("")}</div>
+          </div></section>
+          ${isDriver() ? "" : `<div class="row">${j.status !== "cancelled" && j.status !== "completed" ? `<button class="btn btn-line btn-sm" data-js="cancelled">Cancel booking</button>` : ""}${S.me.role === "admin" ? `<button class="btn btn-red btn-sm" id="dj">Delete booking</button>` : ""}</div>`}
+        </div>
+      </div>
+      <div id="print" class="print-only">${bags.map((b) => `<div class="label"><img src="/images/boxhubb-logo.png" alt=""><b>${h(b.tag)}</b><span>${h(j.name)} · ${jref(j.id)}</span><span>${h(b.description || "")}</span><span>Return: ${h(dOnly(j.deliver_date) || "to be arranged")}</span></div>`).join("")}</div>`;
+    page().querySelectorAll("[data-js]").forEach((b) => (b.onclick = async () => {
+      const status = b.dataset.js;
+      if (status === j.status) return;
+      if (status === "cancelled" && !window.confirm("Cancel this booking? The customer's tracking page will show it as cancelled.")) return;
+      try { await api("job_status", { id, status }); toast(`Marked as ${h(jl(j, status))}.`); route(true); } catch (e) { toast(h(e.message)); }
+    }));
+    const uf = document.getElementById("uf");
+    uf.onsubmit = async (e) => {
+      e.preventDefault();
+      try { await api("job_status", { id, note: uf.note.value, eta: uf.eta.value, public: uf.pub.checked }); toast("Update posted."); route(true); } catch (err) { toast(h(err.message)); }
+    };
+    page().querySelectorAll("[data-bag]").forEach((inp) => (inp.onchange = async () => { try { await api("bag_save", { id: inp.dataset.bag, description: inp.value }); toast("Saved."); } catch (e) { toast(h(e.message)); } }));
+    const pl = document.getElementById("pl"); if (pl) pl.onclick = () => { document.body.classList.add("print-labels"); window.print(); setTimeout(() => document.body.classList.remove("print-labels"), 500); };
+    const ej = document.getElementById("ej"); if (ej) ej.onclick = () => jobModal(j);
+    const cp = document.getElementById("cp"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(trackUrl(j)); toast("Link copied."); } catch (e) { document.getElementById("tu").select(); } };
+    const dj = document.getElementById("dj"); if (dj) dj.onclick = async () => {
+      if (!window.confirm(`Delete booking ${jref(j.id)} and its bag tags? This cannot be undone.`)) return;
+      try { await api("job_delete", { id }); toast("Booking deleted."); location.hash = back; } catch (e) { toast(h(e.message)); }
+    };
+  }
+
+  function jobModal(j, pre) {
+    const edit = !!(j && j.id);
+    j = Object.assign({ kind: "luggage", paid: "unpaid", bags: 0 }, pre || {}, j || {});
+    const m = document.createElement("div");
+    m.className = "modal";
+    const o = S.ops;
+    m.innerHTML = `<form class="card" novalidate style="max-width:760px"><div class="card-h"><h2>${edit ? "Edit booking " + jref(j.id) : "New booking"}</h2><button type="button" class="btn btn-ghost btn-sm" data-x aria-label="Close">✕</button></div>
+      <div class="card-b grid2">
+        <label class="f">Type<select class="in" name="kind">${Object.entries(o.kinds).map(([k, n]) => `<option value="${k}" ${k === j.kind ? "selected" : ""}>${h(n)}</option>`).join("")}</select></label>
+        <label class="f">Service<input class="in" name="service" value="${h(j.service || "")}" placeholder="e.g. Heathrow luggage, 2 bed home"></label>
+        <label class="f">Customer name<input class="in" name="name" value="${h(j.name || "")}" required></label>
+        <label class="f">Phone<input class="in" name="phone" value="${h(j.phone || "")}" inputmode="tel"></label>
+        <label class="f span2">Email<input class="in" name="email" type="email" value="${h(j.email || "")}"></label>
+        <label class="f"><span data-l="cd">Collection date</span><input class="in" name="collect_date" type="date" value="${h(j.collect_date || "")}"></label>
+        <label class="f"><span data-l="ct">Collection time</span><input class="in" name="collect_time" value="${h(j.collect_time || "")}" placeholder="e.g. 10am to 12pm"></label>
+        <label class="f span2"><span data-l="ca">Collect from</span><input class="in" name="collect_addr" value="${h(j.collect_addr || "")}" placeholder="Address, hotel or airport"></label>
+        <label class="f"><span data-l="dd">Delivery or return date</span><input class="in" name="deliver_date" type="date" value="${h(j.deliver_date || "")}"></label>
+        <label class="f"><span data-l="dt">Delivery time</span><input class="in" name="deliver_time" value="${h(j.deliver_time || "")}"></label>
+        <label class="f span2"><span data-l="da">Deliver to</span><input class="in" name="deliver_addr" value="${h(j.deliver_addr || "")}"></label>
+        <label class="f">Number of bags<input class="in" name="bags" type="number" min="0" max="200" value="${h(j.bags || 0)}"></label>
+        <label class="f">Store in<select class="in" name="unit_id"><option value="">Not placed yet</option>${o.units.map((u) => `<option value="${u.id}" ${u.id == j.unit_id ? "selected" : ""}>${h(u.code)}${u.name ? " · " + h(u.name) : ""}</option>`).join("")}</select></label>
+        <label class="f span2">Items<input class="in" name="items" value="${h(j.items || "")}" placeholder="e.g. 2 x Suitcase, 1 x Golf bag"></label>
+        <label class="f">Driver<select class="in" name="driver_id"><option value="">Not assigned</option>${o.drivers.map((u) => `<option value="${u.id}" ${u.id == j.driver_id ? "selected" : ""}>${h(u.name)}${u.role === "driver" ? "" : " (office)"}</option>`).join("")}</select></label>
+        <label class="f">Van<input class="in" name="van" value="${h(j.van || "")}" placeholder="e.g. Van 1 or reg"></label>
+        <label class="f span2">Crew<input class="in" name="crew" value="${h(j.crew || "")}" placeholder="Names of the team on this job"></label>
+        <label class="f">Price (£)<input class="in" name="price" type="number" min="0" step="0.01" value="${h(j.price ?? "")}"></label>
+        <label class="f">Payment<select class="in" name="paid">${Object.entries(o.paid).map(([k, n]) => `<option value="${k}" ${k === j.paid ? "selected" : ""}>${h(n)}</option>`).join("")}</select></label>
+        <label class="f span2">Notes for the team<textarea class="in" name="notes">${h(j.notes || "")}</textarea></label>
+        <p class="err span2" id="je" role="alert"></p>
+        <div class="row span2"><button class="btn btn-brand">${edit ? "Save changes" : "Create booking"}</button><button type="button" class="btn btn-ghost" data-x>Cancel</button></div>
+      </div></form>`;
+    document.body.appendChild(m);
+    const f = m.querySelector("form");
+    const sync = () => {
+      const r = f.kind.value === "removal";
+      const L = r ? { cd: "Moving day", ct: "Start time", ca: "Moving from", dd: "Delivery date (if not same day)", dt: "Delivery time", da: "Moving to" } : { cd: "Collection date", ct: "Collection time", ca: "Collect from", dd: "Delivery or return date", dt: "Delivery time", da: "Deliver to" };
+      Object.entries(L).forEach(([k, v]) => (m.querySelector(`[data-l="${k}"]`).textContent = v));
+    };
+    f.kind.onchange = sync; sync();
+    const close = () => m.remove();
+    m.querySelectorAll("[data-x]").forEach((b) => (b.onclick = close));
+    m.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = {};
+      ["kind", "service", "name", "phone", "email", "collect_date", "collect_time", "collect_addr", "deliver_date", "deliver_time", "deliver_addr", "bags", "unit_id", "items", "driver_id", "van", "crew", "price", "paid", "notes"].forEach((k) => (d[k] = f[k].value));
+      if (edit) d.id = j.id; else if (j.lead_id) d.lead_id = j.lead_id;
+      try { const r = await api("job_save", d); close(); toast(edit ? "Booking updated." : "Booking created."); if (location.hash === "#/job/" + r.id) route(true); else location.hash = "#/job/" + r.id; }
+      catch (err) { document.getElementById("je").textContent = err.message; }
+    };
+  }
+
+  S.cal = null;
+  async function viewCalendar() {
+    setTitle("Calendar");
+    const month = S.cal || todayYmd().slice(0, 7);
+    const { jobs } = await api("calendar", undefined, { month });
+    const first = new Date(month + "-01T12:00:00Z");
+    const start = new Date(first); start.setUTCDate(1 - ((first.getUTCDay() + 6) % 7));
+    const ev = {};
+    const add = (d, j, what) => { if (!d) return; (ev[d] = ev[d] || []).push({ j, what }); };
+    jobs.forEach((j) => { add(j.collect_date, j, j.kind === "removal" ? "Move" : "Collect"); if (j.deliver_date && j.deliver_date !== j.collect_date) add(j.deliver_date, j, "Deliver"); });
+    const days = [];
+    for (let i = 0; i < 42; i++) { const d = new Date(start); d.setUTCDate(start.getUTCDate() + i); days.push(d.toISOString().slice(0, 10)); }
+    const shift = (n) => { const d = new Date(first); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+    const today = todayYmd();
+    page().innerHTML = `<section class="card"><div class="card-h"><h2>${h(first.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }))}</h2>
+      <button class="btn btn-line btn-sm" data-m="${shift(-1)}">Previous</button><button class="btn btn-line btn-sm" data-m="${today.slice(0, 7)}">This month</button><button class="btn btn-line btn-sm" data-m="${shift(1)}">Next</button></div>
+      <div class="cal">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<div class="cal-h">${d}</div>`).join("")}
+      ${days.map((d) => `<div class="cal-d ${d.slice(0, 7) !== month ? "out" : ""} ${d === today ? "today" : ""}"><span class="cal-n">${Number(d.slice(8))}</span>
+        ${(ev[d] || []).map((e) => `<a href="#/job/${e.j.id}" class="cal-e k-${h(e.j.kind)} ${e.j.status === "completed" ? "done" : ""}" title="${h(e.what + ": " + e.j.name)}">${h(e.what)} · ${h(e.j.name)}</a>`).join("")}
+</div>`).join("")}</div></section>
+      <p class="muted small">Green is luggage, dark green is storage, outlined is removals. Faded entries are done.</p>`;
+    page().querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { S.cal = b.dataset.m; route(true); }));
+  }
+
+  async function viewTracking() {
+    setTitle("Live tracking");
+    const { jobs } = await api("jobs", undefined, { status: "active" });
+    const cols = [["scheduled", "Booked"], ["to_collect", "On the way to collect"], ["collected", "Collected or loaded"], ["stored", "In storage"], ["to_deliver", "Out for delivery"]];
+    page().innerHTML = `<div class="filters"><span class="muted small">Every active booking by status. Drivers update these from their phones, and customers see the same status on their tracking link. This page refreshes every minute.</span></div>
+      <div class="board">${cols.map(([k, n]) => { const items = jobs.filter((j) => j.status === k); return `<div class="colm"><div class="colm-h"><b>${h(n)}</b><span>${items.length}</span></div>
+        ${items.map((j) => `<a class="kc" href="#/job/${j.id}" draggable="false"><span class="nm">${h(j.name)}</span><span class="sub">${jref(j.id)} · ${h(j.driver || "No driver")}</span>
+          ${j.last_note ? `<span class="sub">${h(j.last_note)}</span>` : ""}<span class="ft">${kindPill(j.kind)}${j.eta ? `<span>ETA ${h(j.eta)}</span>` : ""}<b>${j.last_at ? h(ago(j.last_at)) : ""}</b></span></a>`).join("") || '<div class="more">Nothing here</div>'}</div>`; }).join("")}</div>`;
+    clearTimeout(S.trackTimer);
+    S.trackTimer = setTimeout(() => { if (location.hash === "#/tracking") route(true); }, 60000);
+  }
+
+  async function viewUnits() {
+    setTitle("Storage units");
+    const { units, contents, unplaced } = await api("units");
+    const totalCap = units.filter((u) => u.active == 1).reduce((a, u) => a + Number(u.capacity), 0);
+    const totalUsed = units.reduce((a, u) => a + Number(u.used), 0);
+    page().innerHTML = `
+      <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="card kpi"><b>${units.filter((u) => u.active == 1).length}</b><span>Storage spaces</span></div>
+        <div class="card kpi"><b>${totalUsed}</b><span>Bags stored in spaces</span></div>
+        <div class="card kpi"><b>${totalCap ? Math.round((totalUsed / totalCap) * 100) : 0}%</b><span>Space used</span></div>
+        <div class="card kpi ${unplaced.length ? "alert" : ""}"><b>${unplaced.length}</b><span>Bookings not placed in a space</span></div>
+      </div>
+      <div class="row"><button class="btn btn-brand btn-sm" id="nu">${ic("plus")} Add storage space</button><span class="muted small">Add each shelf, locker, cage or room with a short code, such as A1. Then pick it on a booking under "Store in".</span></div>
+      ${unplaced.length ? `<section class="card"><div class="card-h"><h2>Not placed yet</h2></div><div class="card-b list">${unplaced.map((j) => `<a href="#/job/${j.id}"><span><span class="nm">${h(j.name)}</span><div class="muted small">${jref(j.id)} · ${j.bags} bag${j.bags == 1 ? "" : "s"}</div></span><span class="r">${jsPill(j)}</span></a>`).join("")}</div></section>` : ""}
+      <div class="units">${units.length ? units.map((u) => { const pct = Math.min(100, Math.round((u.used / Math.max(1, u.capacity)) * 100)); const inside = contents.filter((c) => c.unit_id == u.id); return `<section class="card unit ${u.active == 1 ? "" : "off"}">
+        <div class="card-h"><h2>${h(u.code)}${u.name ? ` <span class="muted small">${h(u.name)}</span>` : ""}</h2><span class="pill ct-general">${h(S.ops.unitKinds[u.kind] || u.kind)}</span><button class="btn btn-ghost btn-sm" data-u="${u.id}">Edit</button></div>
+        <div class="card-b"><div class="meter"><div class="m" style="grid-template-columns:minmax(0,1fr) 90px"><span class="tr"><i style="width:${pct}%;${pct >= 90 ? "background:var(--amber)" : ""}"></i></span><em>${u.used} / ${u.capacity}</em></div></div>
+        <div class="list" style="margin-top:8px">${inside.map((c) => `<a href="#/job/${c.id}"><span><span class="nm">${h(c.name)}</span><div class="muted small">${jref(c.id)} · ${c.bags} bag${c.bags == 1 ? "" : "s"}</div></span><span class="r small muted">${c.deliver_date ? "Out " + h(dOnly(c.deliver_date)) : ""}</span></a>`).join("") || '<p class="muted small">Empty</p>'}</div>
+        ${u.notes ? `<p class="muted small">${h(u.notes)}</p>` : ""}</div></section>`; }).join("") : '<div class="card empty"><b>No storage spaces yet</b>Add your first one to start tracking what is stored where.</div>'}</div>`;
+    document.getElementById("nu").onclick = () => unitModal();
+    page().querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => unitModal(units.find((u) => u.id == b.dataset.u))));
+  }
+  function unitModal(u) {
+    const edit = !!u;
+    u = u || { kind: "shelf", capacity: 20, active: 1 };
+    const m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = `<form class="card" style="max-width:460px" novalidate><div class="card-h"><h2>${edit ? "Edit " + h(u.code) : "Add storage space"}</h2></div><div class="card-b" style="display:grid;gap:12px">
+      <div class="grid2"><label class="f">Code<input class="in" name="code" value="${h(u.code || "")}" placeholder="e.g. A1" required></label>
+      <label class="f">Type<select class="in" name="kind">${Object.entries(S.ops.unitKinds).map(([k, n]) => `<option value="${k}" ${k === u.kind ? "selected" : ""}>${h(n)}</option>`).join("")}</select></label></div>
+      <label class="f">Name or location (optional)<input class="in" name="name" value="${h(u.name || "")}" placeholder="e.g. Covent Garden store, back wall"></label>
+      <label class="f">Holds how many bags<input class="in" name="capacity" type="number" min="1" value="${h(u.capacity)}"></label>
+      <label class="f">Notes<input class="in" name="notes" value="${h(u.notes || "")}"></label>
+      <label class="row" style="font-weight:600"><input type="checkbox" name="active" ${u.active == 1 ? "checked" : ""}> In use</label>
+      <p class="err" id="ue2" role="alert"></p>
+      <div class="row"><button class="btn btn-brand">Save</button><button type="button" class="btn btn-ghost" data-x>Cancel</button></div></div></form>`;
+    document.body.appendChild(m);
+    const f = m.querySelector("form");
+    m.querySelector("[data-x]").onclick = () => m.remove();
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      try { await api("unit_save", { id: u.id || 0, code: f.code.value, kind: f.kind.value, name: f.name.value, capacity: f.capacity.value, notes: f.notes.value, active: f.active.checked }); m.remove(); toast("Saved."); S.ops = Object.assign(S.ops, await api("ops_meta")); route(true); }
+      catch (err) { document.getElementById("ue2").textContent = err.message; }
+    };
+  }
+
   /* ---------- start ---------- */
   async function start() {
     const view = document.body.dataset.view;
@@ -620,10 +930,12 @@
     try {
       const me = await api("me");
       Object.assign(S, { me: me.user, stages: me.stages, cats: me.categories, roles: me.roles, users: me.users });
+      S.ops = await api("ops_meta");
     } catch (e) { $app.innerHTML = `<div class="spin">${h(e.message)}</div>`; return; }
     shell();
     window.addEventListener("hashchange", () => route());
     await route();
+    if (isDriver()) return;
     if (!S.lastTop) refreshBadge();
     setInterval(refreshBadge, 60000);
   }
