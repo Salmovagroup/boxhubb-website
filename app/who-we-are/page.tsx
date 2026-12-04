@@ -34,7 +34,7 @@ export default function Page() {
               <strong>One clear, fixed price</strong> agreed in writing before the day, with no hidden extras.
             </li>
             <li>
-              <strong>A reply in around 10 minutes</strong> when you ask for a quote by phone, WhatsApp or our <Link href="/get-a-quote">quote form</Link>.
+              <strong>A reply within 15 minutes</strong> when you ask for a quote by phone, WhatsApp or our <Link href="/get-a-quote">quote form</Link>.
             </li>
             <li>
               <strong>Care for your home</strong>: floors, doors and banisters protected before we carry anything.

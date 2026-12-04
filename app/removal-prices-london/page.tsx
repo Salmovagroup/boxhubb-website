@@ -81,7 +81,7 @@ export default function Page() {
         ),
         "Get an exact price": (
           <>
-            <p>The quickest way to an exact price is a free video survey or our online quote form. We reply with one fixed price in around 10 minutes.</p>
+            <p>The quickest way to an exact price is a free video survey or our online quote form. We reply with one fixed price within 15 minutes.</p>
             <div className="row" style={{ marginTop: 16 }}>
               <Link className="btn btn-lime shine" href="/get-a-quote">
                 <Icon name="quote" />

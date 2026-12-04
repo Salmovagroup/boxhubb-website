@@ -90,7 +90,7 @@ export default function Home() {
             <div className="hero-l">
               <span className="chip">
                 <span className="dot" />
-                Average response time: 10 mins
+                Average response time: 15 mins
               </span>
               <h1>
                 London{" "}
@@ -126,7 +126,7 @@ export default function Home() {
                   <Icon name="bolt" />
                 </span>
                 <span>
-                  <b>Replies in ~10 mins</b>
+                  <b>Replies in ~15 mins</b>
                   <small>Call, WhatsApp or quote form</small>
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function Home() {
         <div className="wrap">
           <div className="grid g4">
             {[
-              ["bolt", "10 minute response", "Our average reply time to calls, WhatsApp messages and quote requests."],
+              ["bolt", "15 minute response", "Our average reply time to calls, WhatsApp messages and quote requests."],
               ["quote", "One fixed price", "Crew, van, fuel, materials, insurance, Congestion Charge and ULEZ all included."],
               ["shield", "Fully insured", "Goods in transit and public liability cover on every move."],
               ["globe", "London and nationwide", "Based in Covent Garden, moving customers to anywhere in the UK."],

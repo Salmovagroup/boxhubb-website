@@ -44,7 +44,7 @@ export function PostcodeChecker({ areas }: { areas: A[] }) {
               </>
             ) : res.london ? (
               <>
-                Yes, we cover {res.out} and every other London postcode. <Link href="/get-a-quote">Get a free quote</Link> and we will reply in around 10 minutes.
+                Yes, we cover {res.out} and every other London postcode. <Link href="/get-a-quote">Get a free quote</Link> and we will reply within 15 minutes.
               </>
             ) : (
               <>

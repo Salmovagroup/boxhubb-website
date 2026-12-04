@@ -25,7 +25,7 @@ export default function Page() {
             <mark>Contact</mark> our London removals team
           </>
         }
-        lead="Call, WhatsApp or email us about your move. Our average response time is 10 minutes."
+        lead="Call, WhatsApp or email us about your move. Our average response time is 15 minutes."
         img="handshake"
       />
       <section className="sec">

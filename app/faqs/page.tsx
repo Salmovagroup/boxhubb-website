@@ -67,7 +67,7 @@ export default function Page() {
             Still have a question? <mark>Ask our team.</mark>
           </>
         }
-        text="Call, WhatsApp or use the quote form. We reply in around 10 minutes."
+        text="Call, WhatsApp or use the quote form. We reply within 15 minutes."
       />
     </>
   );

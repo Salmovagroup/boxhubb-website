@@ -67,7 +67,7 @@ export function FaqSection({
 export function CtaBand({
   title = (
     <>
-      Tell us what you are moving. We reply in <mark>around 10 minutes</mark>.
+      Tell us what you are moving. We reply <mark>within 15 minutes</mark>.
     </>
   ),
   text = "Free, fixed price quotes for removals across London and to anywhere in the UK.",
@@ -181,7 +181,7 @@ export function SideQuote({ title = "Get a fixed price", text = "Tell us where, 
 
 export function Steps({ steps, tint = true, title = "Three simple steps, one team from start to finish", after }: { steps?: [string, string][]; tint?: boolean; title?: string; after?: ReactNode }) {
   const s = steps ?? [
-    ["Tell us what is moving", "Complete the quote form, call or WhatsApp us. We reply in around 10 minutes with a clear, free quote."],
+    ["Tell us what is moving", "Complete the quote form, call or WhatsApp us. We reply within 15 minutes with a clear, free quote."],
     ["We pack and collect", "Our uniformed team arrives with blankets, wrap and boxes, then packs and loads everything with care."],
     ["We deliver or store", "We take it to your new address or into storage, and bring it back whenever you are ready."],
   ];

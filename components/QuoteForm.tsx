@@ -315,19 +315,25 @@ export function QuoteForm() {
             </div>
             {done === "sent" ? (
               <>
-                <h2>Thanks {q.name.split(" ")[0]}, we have your request</h2>
-                <p>Our team will reply with a fixed price in around 10 minutes during working hours, by {q.contact.toLowerCase()}. If you would like to send photos of bulky items, WhatsApp them to us.</p>
+                <h2>Thanks {q.name.split(" ")[0]}, we have received your enquiry</h2>
+                <div className="callout info" style={{ margin: "6px 0 14px" }}>
+                  <Icon name="clock" />
+                  <p>
+                    <b>Our team will respond in the next 15 minutes</b> by {q.contact.toLowerCase()}. A copy of your enquiry has been sent to {q.email}.
+                  </p>
+                </div>
+                <p>Prefer WhatsApp? Send the same enquiry to us there with one tap, and add photos of any bulky items.</p>
               </>
             ) : (
               <>
                 <h2>Thanks {q.name.split(" ")[0]}, your quote request is ready</h2>
-                <p>One last step: send it to our team using a button below and we will reply in around 10 minutes.</p>
+                <p>One last step: send it to our team using a button below and we will reply within 15 minutes.</p>
               </>
             )}
             <div className="row">
               <a className="btn btn-lime shine pulse" href={`${site.whatsapp.href}?text=${m}`} target="_blank" rel="noopener">
                 <Icon name="chat" />
-                {done === "sent" ? "WhatsApp photos" : "Send via WhatsApp"}
+                {done === "sent" ? "Also send on WhatsApp" : "Send via WhatsApp"}
               </a>
               {done === "manual" ? (
                 <a className="btn btn-dark" href={`mailto:${site.email}?subject=${encodeURIComponent(`Quote request: ${lug ? q.opt || s.n : s.n}`)}&body=${m}`}>
@@ -532,7 +538,7 @@ export function QuoteForm() {
               {step === 4 ? (
                 <>
                   <h2>Your details</h2>
-                  <p>So we can send your fixed price. We reply in around 10 minutes.</p>
+                  <p>So we can send your fixed price. We reply within 15 minutes.</p>
                   <div className="fg">
                     <label className="fld">
                       Full name
@@ -607,7 +613,7 @@ export function QuoteForm() {
           <div className="note">
             <span className="dot" />
             <span>
-              <b>Price confirmed in around 10 minutes.</b>
+              <b>Price confirmed within 15 minutes.</b>
               <br />
               Free and with no obligation.
             </span>
@@ -615,7 +621,7 @@ export function QuoteForm() {
         </div>
         <div className="help">
           <b>Prefer to talk?</b>
-          <p style={{ fontSize: 14.5, color: "var(--muted)" }}>Our team replies in around 10 minutes.</p>
+          <p style={{ fontSize: 14.5, color: "var(--muted)" }}>Our team replies within 15 minutes.</p>
           <a className="btn btn-dark btn-sm" href={site.phone.href}>
             <Icon name="phone" className="ring" />
             {site.phone.display}

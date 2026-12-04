@@ -62,12 +62,14 @@ foreach ($labels as $k => $label) {
   $v = $clean($v);
   if ($v === '' || ($k === 'opt' && $isContact)) continue;
   if ($k === 'fromLift' || $k === 'toLift') { if ($v === 'Not needed') continue; }
+  if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) $v = date('D j M Y', strtotime($v));
   $rows[$label] = $v;
 }
 
 $esc = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 $host = preg_replace(['/^www\./', '/:\d+$/'], '', $_SERVER['HTTP_HOST'] ?? 'boxhubblondon.com');
 $from = 'noreply@' . $host;
+$logo = 'https://' . $host . '/images/boxhubb-logo.png';
 $when = date('D j M Y, H:i');
 $waCustomer = 'https://wa.me/44' . ltrim(preg_replace('/^44/', '', $phone), '0');
 
@@ -75,7 +77,7 @@ $waCustomer = 'https://wa.me/44' . ltrim(preg_replace('/^44/', '', $phone), '0')
 $tr = '';
 foreach ($rows as $l => $v) $tr .= '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#5b6b52;width:38%;vertical-align:top">' . $esc($l) . '</td><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#10240f;font-weight:600">' . nl2br($esc($v)) . '</td></tr>';
 $html = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif">'
-  . '<div style="max-width:620px;margin:0 auto;padding:24px">'
+  . '<div style="max-width:620px;margin:0 auto;padding:24px"><div style="padding:0 0 14px"><img src="' . $logo . '" alt="' . BRAND . '" width="170" style="width:170px;height:auto"></div>'
   . '<div style="background:#0f3a24;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0"><div style="font-size:13px;opacity:.8">New ' . $esc(strtolower($kind)) . ' from the website</div>'
   . '<div style="font-size:20px;font-weight:700;margin-top:4px">' . $esc($service) . '</div></div>'
   . '<div style="background:#fff;padding:18px 22px;border-radius:0 0 12px 12px">'
@@ -108,17 +110,34 @@ $ok = send_mail(LEAD_TO, $subject, $html, $text, $from, BRAND . ' Website', "$na
 
 // ---------- 2. Confirmation to the customer ----------
 if ($ok) {
-  $ch = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;padding:24px">'
-    . '<div style="background:#fff;border-radius:12px;padding:24px;color:#10240f">'
-    . '<h2 style="margin:0 0 10px;color:#0f3a24">Thanks ' . $esc($first) . ', we have your request</h2>'
-    . '<p style="line-height:1.6">Our team will reply with a fixed price as soon as possible. Here is what you sent us:</p>'
+  $tr = '';
+  foreach ($rows as $l => $v) if ($l !== 'Sent from page') $tr .= '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#5b6b52;width:38%;vertical-align:top">' . $esc($l) . '</td><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#10240f;font-weight:600">' . nl2br($esc($v)) . '</td></tr>';
+  $waText = "Hello Boxhubb, I just sent this enquiry on your website:\n\n";
+  foreach ($rows as $l => $v) if (!in_array($l, ['Sent from page'], true)) $waText .= "$l: $v\n";
+  $waLink = WHATSAPP . '?text=' . rawurlencode($waText);
+  $btn = 'display:inline-block;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;margin:4px 6px 4px 0';
+  $ch = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif">'
+    . '<div style="max-width:600px;margin:0 auto;padding:24px">'
+    . '<div style="text-align:center;padding:8px 0 18px"><img src="' . $logo . '" alt="' . BRAND . '" width="200" style="width:200px;height:auto"></div>'
+    . '<div style="background:#0f3a24;border-radius:14px 14px 0 0;padding:28px 26px;color:#fff;text-align:center">'
+    . '<div style="font-size:24px;font-weight:700;line-height:1.3">Thanks for your enquiry, ' . $esc($first) . '!</div>'
+    . '<div style="margin-top:10px;display:inline-block;background:#72a303;color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px">Our team will respond in the next 15 minutes</div>'
+    . '</div>'
+    . '<div style="background:#fff;border-radius:0 0 14px 14px;padding:24px 26px;color:#10240f">'
+    . '<p style="margin:0 0 16px;line-height:1.6">We have received your ' . $esc(strtolower($kind)) . ' and one of our team is looking at it now. Here is a copy of what you sent:</p>'
     . '<table style="width:100%;border-collapse:collapse;font-size:14px">' . $tr . '</table>'
-    . '<p style="line-height:1.6;margin-top:18px">Need to add anything, or send photos of large items? Just reply to this email, call <a href="tel:' . $esc(str_replace(' ', '', PHONE)) . '">' . PHONE . '</a> or <a href="' . WHATSAPP . '">message us on WhatsApp</a>.</p>'
-    . '<p style="margin-top:18px">' . BRAND . '</p></div></div></body></html>';
-  $ct = "Thanks $first, we have your request.\n\nOur team will reply with a fixed price as soon as possible.\n\n";
-  foreach ($rows as $l => $v) $ct .= "$l: $v\n";
-  $ct .= "\nTo add anything, reply to this email, call " . PHONE . " or WhatsApp us: " . WHATSAPP . "\n\n" . BRAND;
-  send_mail($email, 'We have your request | ' . BRAND, $ch, $ct, $from, BRAND, BRAND . ' <' . LEAD_TO . '>');
+    . '<p style="margin:22px 0 10px;line-height:1.6"><b>Want an even faster reply?</b> Send the same enquiry to us on WhatsApp with one tap, and add photos of any large items.</p>'
+    . '<p style="margin:0 0 8px"><a href="' . $esc($waLink) . '" style="' . $btn . ';background:#25d366;color:#fff">Send on WhatsApp</a>'
+    . '<a href="tel:' . $esc(str_replace(' ', '', PHONE)) . '" style="' . $btn . ';background:#0f3a24;color:#fff">Call ' . PHONE . '</a></p>'
+    . '<p style="margin:18px 0 0;line-height:1.6;color:#5b6b52;font-size:14px">To add anything, simply reply to this email.</p>'
+    . '<p style="margin:18px 0 0">The ' . BRAND . ' team</p>'
+    . '</div>'
+    . '<p style="text-align:center;color:#8a9680;font-size:12px;margin:16px 0 0">' . BRAND . ' | Removals, storage and luggage services | <a href="https://' . $esc($host) . '" style="color:#5f8a02">' . $esc($host) . '</a><br>You are receiving this because you sent an enquiry on our website.</p>'
+    . '</div></body></html>';
+  $ct = "Thanks for your enquiry, $first!\nOur team will respond in the next 15 minutes.\n\nHere is a copy of what you sent:\n\n";
+  foreach ($rows as $l => $v) if ($l !== 'Sent from page') $ct .= "$l: $v\n";
+  $ct .= "\nWant an even faster reply? Send it on WhatsApp: $waLink\nOr call " . PHONE . ".\n\nTo add anything, reply to this email.\n\nThe " . BRAND . " team";
+  send_mail($email, 'Thanks for your enquiry | ' . BRAND, $ch, $ct, $from, BRAND, BRAND . ' <' . LEAD_TO . '>');
 }
 
 // ---------- 3. Private backup log ----------

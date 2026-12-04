@@ -38,10 +38,18 @@ export function ContactForm() {
         <div className="done-ic">
           <Icon name="check" />
         </div>
-        <h2 style={{ fontSize: 26, marginBottom: 8 }}>{state === "sent" ? "Thanks, your message is with our team" : "Thanks, your message is ready to send"}</h2>
+        <h2 style={{ fontSize: 26, marginBottom: 8 }}>{state === "sent" ? `Thanks ${f.name.split(" ")[0]}, we have received your enquiry` : "Thanks, your message is ready to send"}</h2>
         <p style={{ color: "var(--muted)", marginBottom: 20 }}>
-          {state === "sent" ? "We reply in around 10 minutes during working hours." : "Tap a button below to send it to our team and we will reply in around 10 minutes."}
+          {state === "sent" ? `Our team will respond in the next 15 minutes. A copy has been sent to ${f.email}. Prefer WhatsApp? Send it there too with one tap.` : "Tap a button below to send it to our team and we will reply within 15 minutes."}
         </p>
+        {state === "sent" ? (
+          <div className="row">
+            <a className="btn btn-lime shine" href={`${site.whatsapp.href}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener">
+              <Icon name="chat" />
+              Also send on WhatsApp
+            </a>
+          </div>
+        ) : null}
         {state === "manual" ? (
           <div className="row">
             <a className="btn btn-lime shine" href={`${site.whatsapp.href}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener">

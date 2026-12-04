@@ -23,7 +23,7 @@ export default function Page() {
             Get your <mark>free removal quote</mark> in four quick steps
           </>
         }
-        lead="Tell us about your move and we will reply with one clear, fixed price in around 10 minutes. No obligation, and no hidden extras."
+        lead="Tell us about your move and we will reply with one clear, fixed price within 15 minutes. No obligation, and no hidden extras."
         ctas={false}
       />
       <section className="sec sec-tint" style={{ paddingTop: 56 }} aria-label="Quote form">
@@ -36,7 +36,7 @@ export default function Page() {
         title="What happens next"
         steps={[
           ["We check your details", "A member of our London team reviews your move, the access at both addresses and the parking."],
-          ["You get a fixed price", "We reply in around 10 minutes with one clear price. For larger homes we may suggest a free video survey first."],
+          ["You get a fixed price", "We reply within 15 minutes with one clear price. For larger homes we may suggest a free video survey first."],
           ["We book your date", "Happy with the price? We confirm your date in writing and send a checklist to help you prepare."],
         ]}
       />

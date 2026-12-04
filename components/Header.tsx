@@ -139,7 +139,7 @@ export function Header() {
             <div className="top-l">
               <span>
                 <span className="dot" />
-                Average response time: 10 mins
+                Average response time: 15 mins
               </span>
               <span>
                 <Icon name="globe" />

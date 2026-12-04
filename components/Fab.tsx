@@ -18,7 +18,7 @@ function answer(k: Reply): Msg {
       who: "bot",
       body: (
         <>
-          Our quote form takes about a minute, and we reply with a fixed price in around 10 minutes.
+          Our quote form takes about a minute, and we reply with a fixed price within 15 minutes.
           <br />
           <Link className="btn btn-lime" href="/get-a-quote">
             <Icon name="quote" />
@@ -162,7 +162,7 @@ export function Fab() {
       who: "bot",
       body: (
         <>
-          Thanks. Tap below to send this to our team on WhatsApp and we will reply in around 10 minutes.
+          Thanks. Tap below to send this to our team on WhatsApp and we will reply within 15 minutes.
           <br />
           <a className="btn btn-lime" href={`${site.whatsapp.href}?text=${encodeURIComponent(t)}`} target="_blank" rel="noopener">
             <Icon name="chat" />
@@ -209,7 +209,7 @@ export function Fab() {
           </span>
           <span>
             <b>Get a Free Quote</b>
-            <small>Replies in 10 mins</small>
+            <small>Replies in 15 mins</small>
           </span>
         </Link>
       </div>
@@ -236,7 +236,7 @@ export function Fab() {
             <b>Boxhubb team</b>
             <small>
               <span className="dot" />
-              Replies in around 10 mins
+              Replies within 15 mins
             </small>
           </span>
           <button type="button" aria-label="Close chat" onClick={() => toggle(false)}>

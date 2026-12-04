@@ -145,7 +145,7 @@ export function Badges() {
     <div className="row">
       <span className="chip">
         <span className="dot" />
-        Average response time: 10 mins
+        Average response time: 15 mins
       </span>
       <span className="chip">
         <Icon name="shield" />
