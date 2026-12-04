@@ -1,3 +1,4 @@
+export const dynamic = "force-static";
 import type { MetadataRoute } from "next";
 import { extraLongDistance } from "@/content/routes";
 import { services } from "@/content/services";
