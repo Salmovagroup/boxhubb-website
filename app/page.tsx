@@ -304,7 +304,7 @@ export default function Home() {
                   {r.city}
                 </Link>
               ))}
-              <span style={{ background: "var(--lime)", color: "#000", borderColor: "var(--lime)" }}>+ everywhere in between</span>
+              <span style={{ background: "var(--brand)", color: "#fff", borderColor: "var(--brand)" }}>+ everywhere in between</span>
             </div>
           </div>
         </div>
