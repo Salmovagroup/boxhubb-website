@@ -238,7 +238,7 @@ svg.i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 /* Quote */
 .q{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
 .q-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:32px;box-shadow:var(--shadow)}
-.q-svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:30px}
+.q-svc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:30px}
 .pick{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:16px;border:2px solid var(--border);border-radius:var(--r);background:#fff;color:var(--forest);cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
 .pick:hover{border-color:var(--forest);transform:translateY(-3px)}
 .pick.on{border-color:var(--forest);background:var(--tint)}
@@ -575,3 +575,5 @@ button.dock-m:after{content:"";position:absolute;top:2px;right:2px;width:12px;he
 .prose ul.sitemap-cols a:not(.btn){font-weight:600;text-decoration:none}
 .prose ul.sitemap-cols a:not(.btn):hover{text-decoration:underline}
 @media print{.hdr,.ft,.dock,.mbar,.chat,.cta,.side-card,.ph .row,.cookie-bar{display:none!important}.ph{padding:20px 0!important;background:#fff!important;color:#000!important}.ph h1,.ph .lead{color:#000!important}.content-grid{display:block!important}}
+@media (max-width:1180px) and (min-width:701px){.q-svc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.q-svc .pick:last-child{grid-column:1/-1}}

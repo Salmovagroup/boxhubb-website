@@ -11,7 +11,7 @@ import { site } from "@/lib/site";
  * If that is not set up yet, the customer is offered one tap sending by WhatsApp or email, as on the design.
  */
 
-type SvcKey = "home" | "vanman" | "office" | "longdistance";
+type SvcKey = "home" | "vanman" | "office" | "longdistance" | "luggage";
 
 const SVC: Record<SvcKey, { n: string; d: string; i: string; q: string; h: string; o: [string, string][] }> = {
   home: {
@@ -71,7 +71,31 @@ const SVC: Record<SvcKey, { n: string; d: string; i: string; q: string; h: strin
       ["A few items", "Part load"],
     ],
   },
+  luggage: {
+    n: "Luggage and storage",
+    d: "Bags, airports, parcels",
+    i: "bag",
+    q: "Which luggage service do you need?",
+    h: "Choose the closest option. You can pick the exact service below.",
+    o: [],
+  },
 };
+
+/** Luggage services, grouped as on the luggage pages. Keys match the ?c= value used by the "Get a Luggage Quote" buttons. */
+const LUGGAGE: Record<string, { n: string; d: string; list: string[] }> = {
+  storage: { n: "Luggage storage", d: "Suitcases and bags", list: ["Suitcase storage", "Large and oversized luggage", "Cabin bag and hand luggage", "Backpack storage", "Duffel and holdall storage", "Sports bag storage", "Shopping bag storage", "Multiple bags or group"] },
+  delivery: { n: "Collection and delivery", d: "Door to door, same day", list: ["Luggage collection", "Luggage delivery", "Door to door delivery", "Same day delivery", "Airport collection", "Storage to airport delivery", "Luggage packing and repacking"] },
+  airport: { n: "Airport luggage", d: "All 5 London airports", list: ["Heathrow", "Gatwick", "Stansted", "Luton", "London City"] },
+  short: { n: "Left luggage", d: "Hours, overnight, day trips", list: ["Hourly storage", "Overnight storage", "Sightseeing storage"] },
+  long: { n: "Long term storage", d: "30 days or more", list: ["Monthly storage", "Student storage", "Expat and relocation storage"] },
+  special: { n: "Special items", d: "Bikes, instruments, sports kit", list: ["Guitar", "Musical instrument", "Camera equipment", "Sports equipment", "Golf clubs", "Skis or snowboard", "Bicycle or folding bike", "Camping equipment", "Baby equipment", "Wheelchair or mobility equipment"] },
+  business: { n: "Parcels and business", d: "Parcels, events, couriers", list: ["Parcel storage", "Box storage", "Business luggage", "Corporate storage account", "Courier collection and drop off", "Drop off point", "Event equipment storage", "Exhibition and trade show storage"] },
+  hotel: { n: "Hotel and Airbnb", d: "Before check in, after check out", list: ["Hotel guest storage", "Airbnb guest storage", "Hotel to storage collection"] },
+};
+const HOW = ["Collect and deliver", "Collect, store and return", "Long term (30 days or more)", "Business or account enquiry"];
+const BAGS = ["Cabin bag", "Suitcase", "Large suitcase", "Backpack", "Duffel or holdall", "Box or carton", "Parcel", "Golf bag", "Skis or snowboard", "Bicycle", "Instrument", "Pram or car seat", "Wheelchair or mobility aid"];
+const HEAVY = ["Up to 23 kg", "23 to 32 kg", "Over 32 kg"];
+const LUGGAGE_EXTRAS = ["Protective wrap and seal", "Priority two hour collection window", "Airport meet and greet", "Packing or repacking", "Extra cover for valuable items"];
 
 const ITEMS = ["Small box", "Medium box", "Large box", "Suitcase", "Sofa", "Armchair", "Bed and mattress", "Wardrobe", "Chest of drawers", "Dining table", "Chairs", "Desk", "TV", "Fridge freezer", "Washing machine", "Bicycle"];
 const EXTRAS = ["Packing service", "Boxes and materials", "Dismantle and reassemble", "Parking suspension", "Storage between moves"];
@@ -106,6 +130,10 @@ type State = {
   notes: string;
   consent: boolean;
   website: string; // honeypot, hidden from people
+  sub: string; // luggage: exact service
+  how: string; // luggage: how it should work
+  heavy: string; // luggage: heaviest item
+  returnDate: string; // luggage: return or delivery date
 };
 
 const fresh = (svc: SvcKey = "home"): State => ({
@@ -129,6 +157,10 @@ const fresh = (svc: SvcKey = "home"): State => ({
   notes: "",
   consent: false,
   website: "",
+  sub: "",
+  how: "",
+  heavy: "",
+  returnDate: "",
 });
 
 const fmtDate = (d: string) => (d ? new Date(`${d}T12:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "");
@@ -136,7 +168,12 @@ const fmtDate = (d: string) => (d ? new Date(`${d}T12:00`).toLocaleDateString("e
 export function QuoteForm() {
   const params = useSearchParams();
   const preset = params.get("s");
-  const [q, setQ] = useState<State>(() => fresh(preset && preset in SVC ? (preset as SvcKey) : "home"));
+  const cat = params.get("c");
+  const [q, setQ] = useState<State>(() => {
+    const st = fresh(preset && preset in SVC ? (preset as SvcKey) : "home");
+    if (st.svc === "luggage" && cat && LUGGAGE[cat]) st.opt = LUGGAGE[cat].n;
+    return st;
+  });
   const [step, setStep] = useState(1);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<null | "sent" | "manual">(null);
@@ -147,6 +184,11 @@ export function QuoteForm() {
 
   const set = <K extends keyof State>(k: K, v: State[K]) => setQ((x) => ({ ...x, [k]: v }));
   const s = SVC[q.svc];
+  const lug = q.svc === "luggage";
+  const lugCat = Object.values(LUGGAGE).find((c) => c.n === q.opt);
+  const opts: [string, string][] = lug ? Object.values(LUGGAGE).map((c) => [c.n, c.d]) : s.o;
+  const itemList = lug ? BAGS : ITEMS;
+  const extrasList = lug ? LUGGAGE_EXTRAS : EXTRAS;
   const items = Object.entries(q.items)
     .filter(([, n]) => n > 0)
     .map(([t, n]) => `${n} x ${t}`);
@@ -160,7 +202,10 @@ export function QuoteForm() {
   const validate = () => {
     const e: string[] = [];
     if (step === 1 && !q.opt) e.push("Please choose an option to continue.");
-    if (step === 2) {
+    if (step === 2 && lug) {
+      if (!q.from.trim()) e.push("Please enter the collection postcode, hotel or airport.");
+      if (!q.date) e.push("Please choose a collection date. A rough date is fine.");
+    } else if (step === 2) {
       if (!q.from.trim()) e.push("Please enter the postcode you are moving from.");
       if (!q.to.trim()) e.push("Please enter the postcode you are moving to.");
       if (!q.date) e.push("Please choose a preferred moving date. A rough date is fine.");
@@ -176,7 +221,28 @@ export function QuoteForm() {
   };
 
   const message = () =>
-    [
+    (lug
+      ? [
+          "New luggage quote request (Boxhubb website)",
+          "",
+          `Service: ${q.opt}${q.sub ? `, ${q.sub}` : ""}`,
+          q.how ? `How: ${q.how}` : "",
+          `Collect from: ${q.from}`,
+          `Deliver or return to: ${q.to || "To be confirmed"}`,
+          `Collection: ${q.date} (${q.slot || "Flexible"})`,
+          q.returnDate ? `Return or delivery date: ${q.returnDate}` : "",
+          `Bags and items: ${items.join(", ") || "Not listed"}`,
+          q.heavy ? `Heaviest item: ${q.heavy}` : "",
+          q.extras.length ? `Extras: ${q.extras.join(", ")}` : "",
+          q.other ? `Other: ${q.other}` : "",
+          "",
+          `Name: ${q.name}`,
+          `Phone: ${q.phone}`,
+          `Email: ${q.email}`,
+          `Preferred contact: ${q.contact}`,
+          q.notes ? `Notes: ${q.notes}` : "",
+        ]
+      : [
       "New removal quote request (Boxhubb website)",
       "",
       `Service: ${s.n}`,
@@ -193,7 +259,7 @@ export function QuoteForm() {
       `Email: ${q.email}`,
       `Preferred contact: ${q.contact}`,
       q.notes ? `Notes: ${q.notes}` : "",
-    ]
+    ])
       .filter((l, i, a) => l || (a[i - 1] && a[i + 1]))
       .join("\n");
 
@@ -210,7 +276,7 @@ export function QuoteForm() {
       const r = await fetch("/api/lead", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...q, service: s.n, itemsList: items, page: "/get-a-quote" }),
+        body: JSON.stringify({ ...q, service: lug ? `Luggage: ${q.opt}${q.sub ? `, ${q.sub}` : ""}` : s.n, itemsList: items, page: "/get-a-quote" }),
       });
       ok = r.ok;
     } catch {}
@@ -264,7 +330,7 @@ export function QuoteForm() {
                 {done === "sent" ? "WhatsApp photos" : "Send via WhatsApp"}
               </a>
               {done === "manual" ? (
-                <a className="btn btn-dark" href={`mailto:${site.email}?subject=${encodeURIComponent(`Quote request: ${s.n}`)}&body=${m}`}>
+                <a className="btn btn-dark" href={`mailto:${site.email}?subject=${encodeURIComponent(`Quote request: ${lug ? q.opt || s.n : s.n}`)}&body=${m}`}>
                   <Icon name="mail" />
                   Send by email
                 </a>
@@ -290,11 +356,11 @@ export function QuoteForm() {
           <>
             <div className="q-svc" role="group" aria-label="Choose a service">
               {(Object.keys(SVC) as SvcKey[]).map((k) =>
-                pick(q.svc === k, SVC[k].n, SVC[k].d, () => setQ((x) => ({ ...x, svc: k, opt: x.svc === k ? x.opt : "" })), SVC[k].i),
+                pick(q.svc === k, SVC[k].n, SVC[k].d, () => setQ((x) => ({ ...x, svc: k, opt: x.svc === k ? x.opt : "", sub: x.svc === k ? x.sub : "", items: x.svc === k ? x.items : {}, extras: x.svc === k ? x.extras : [] })), SVC[k].i),
               )}
             </div>
             <div className="stepper" aria-label={`Step ${step} of 4`}>
-              {LABELS.map((l, i) => (
+              {(lug ? ["Service", "Collection", "Bags", "Your details"] : LABELS).map((l, i) => (
                 <div key={l} style={{ display: "contents" }}>
                   <div className={`st${step === i + 1 ? " cur" : ""}${step > i + 1 ? " done" : ""}`}>
                     <i>{step > i + 1 ? "✓" : i + 1}</i>
@@ -309,10 +375,58 @@ export function QuoteForm() {
                 <>
                   <h2>{s.q}</h2>
                   <p>{s.h}</p>
-                  <div className="opts">{s.o.map(([t, d]) => pick(q.opt === t, t, d, () => set("opt", t)))}</div>
+                  <div className="opts">{opts.map(([t, d]) => pick(q.opt === t, t, d, () => setQ((x) => ({ ...x, opt: t, sub: x.opt === t ? x.sub : "" }))))}</div>
+                  {lug && lugCat ? (
+                    <div className="fg" style={{ marginTop: 20 }}>
+                      <label className="fld">
+                        Exact service (optional)
+                        <select value={q.sub} onChange={(e) => set("sub", e.target.value)}>
+                          <option value="">Not sure, help me choose</option>
+                          {lugCat.list.map((o) => (
+                            <option key={o}>{o}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="fld">
+                        How should it work?
+                        <select value={q.how} onChange={(e) => set("how", e.target.value)}>
+                          <option value="">Not sure yet</option>
+                          {HOW.map((o) => (
+                            <option key={o}>{o}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  ) : null}
                 </>
               ) : null}
-              {step === 2 ? (
+              {step === 2 && lug ? (
+                <>
+                  <h2>Collection and delivery</h2>
+                  <p>A postcode, hotel name or airport is enough for a price.</p>
+                  <div className="fg">
+                    <label className="fld">
+                      Collect from
+                      <input value={q.from} onChange={(e) => set("from", e.target.value)} placeholder="Postcode, hotel or airport" autoComplete="postal-code" />
+                    </label>
+                    <label className="fld">
+                      Deliver or return to (optional)
+                      <input value={q.to} onChange={(e) => set("to", e.target.value)} placeholder="e.g. Heathrow T5 or W2 1HB" />
+                    </label>
+                    <label className="fld">
+                      Collection date
+                      <input type="date" value={q.date} min={today} onChange={(e) => set("date", e.target.value)} />
+                    </label>
+                    <label className="fld">
+                      Return or delivery date (optional)
+                      <input type="date" value={q.returnDate} min={q.date || today} onChange={(e) => set("returnDate", e.target.value)} />
+                    </label>
+                  </div>
+                  <p style={{ margin: "22px 0 12px", fontWeight: 700, color: "var(--forest)" }}>Preferred collection time</p>
+                  <div className="opts slots">{SLOTS.map(([t, d]) => pick(q.slot === t, t, d, () => set("slot", t)))}</div>
+                </>
+              ) : null}
+              {step === 2 && !lug ? (
                 <>
                   <h2>Moving from and to</h2>
                   <p>Postcodes are enough for a price. Floors and lifts help us send the right crew.</p>
@@ -368,10 +482,10 @@ export function QuoteForm() {
               ) : null}
               {step === 3 ? (
                 <>
-                  <h2>What are we moving?</h2>
-                  <p>Add your larger items. A rough list is fine, and you can describe anything else below.</p>
+                  <h2>{lug ? "What are we collecting?" : "What are we moving?"}</h2>
+                  <p>{lug ? "Add your bags and items. A rough count is fine." : "Add your larger items. A rough list is fine, and you can describe anything else below."}</p>
                   <div className="items">
-                    {ITEMS.map((t) => {
+                    {itemList.map((t) => {
                       const n = q.items[t] ?? 0;
                       return (
                         <div key={t} className={`item${n ? " has" : ""}`}>
@@ -389,9 +503,20 @@ export function QuoteForm() {
                       );
                     })}
                   </div>
+                  {lug ? (
+                    <label className="fld" style={{ marginTop: 18 }}>
+                      Heaviest item
+                      <select value={q.heavy} onChange={(e) => set("heavy", e.target.value)}>
+                        <option value="">Not sure</option>
+                        {HEAVY.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
                   <p style={{ margin: "22px 0 10px", fontWeight: 700, color: "var(--forest)" }}>Extras</p>
                   <div className="checks">
-                    {EXTRAS.map((e) => (
+                    {extrasList.map((e) => (
                       <label key={e} className="ck">
                         <input type="checkbox" checked={q.extras.includes(e)} onChange={(ev) => set("extras", ev.target.checked ? [...q.extras, e] : q.extras.filter((x) => x !== e))} />
                         {e}
@@ -400,7 +525,7 @@ export function QuoteForm() {
                   </div>
                   <label className="fld">
                     Anything else? (optional)
-                    <textarea value={q.other} onChange={(e) => set("other", e.target.value)} placeholder="Other items, a piano, fragile pieces, garden furniture" />
+                    <textarea value={q.other} onChange={(e) => set("other", e.target.value)} placeholder={lug ? "Flight number, hotel name, anything fragile or valuable" : "Other items, a piano, fragile pieces, garden furniture"} />
                   </label>
                 </>
               ) : null}
@@ -472,11 +597,11 @@ export function QuoteForm() {
           <h3>Your quote request</h3>
           <dl>
             {row("Service", s.n)}
-            {row("Size", q.opt)}
-            {row("From", q.from)}
-            {row("To", q.to)}
+            {row(lug ? "Option" : "Size", lug && q.sub ? `${q.opt}, ${q.sub}` : q.opt)}
+            {row(lug ? "Collect from" : "From", q.from)}
+            {row(lug ? "Deliver to" : "To", q.to)}
             {row("Date", q.date ? `${fmtDate(q.date)}${q.slot ? `, ${q.slot.toLowerCase()}` : ""}` : "")}
-            {row("Items", items.join(", "))}
+            {row(lug ? "Bags" : "Items", items.join(", "))}
             {q.extras.length ? row("Extras", q.extras.join(", ")) : null}
           </dl>
           <div className="note">

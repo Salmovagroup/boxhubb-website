@@ -4,6 +4,7 @@ import { CtaBand, FaqSection, Steps } from "@/components/blocks";
 import { Ctas, Icon, JsonLd } from "@/components/ui";
 import { areaBySlug } from "@/content/areas";
 import { routes } from "@/content/routes";
+import { luggageBySlug } from "@/content/luggage";
 import { faqs, findPage } from "@/lib/content";
 import { images } from "@/lib/images";
 import { metaFor } from "@/lib/meta";
@@ -48,6 +49,14 @@ const svc = [
     text: "Proper boxes, paper and wrap, a full or part packing service, and storage if your dates do not line up.",
     links: ["/packing-services-london", "/packing-materials-london", "/storage-london", "/storage-during-your-move"],
   },
+  {
+    eyebrow: "Luggage and parcels",
+    img: "suitcases" as const,
+    href: "/luggage-storage-london",
+    title: "Luggage stored and delivered to your door",
+    text: "Suitcases collected from your hotel or home, stored safely and brought to the airport, station or your next stay.",
+    links: ["/luggage-storage-london", "/luggage-collection-and-delivery-london", "/airport-luggage-storage-london", "/special-item-storage-london"],
+  },
 ];
 
 const who = [
@@ -66,7 +75,7 @@ const compare: [string, string][] = [
   ["Goods in transit insurance", "Your own risk"],
 ];
 
-const label = (href: string) => findPage(href)?.h1.replace(/ \| .*/, "").replace(/ in London$/i, "") ?? href;
+const label = (href: string) => luggageBySlug.get(href)?.name ?? findPage(href)?.h1.replace(/ \| .*/, "").replace(/ in London$/i, "") ?? href;
 
 export default function Home() {
   const homeFaqs = HOME_FAQ_IDS.map((id) => faqs.find((f) => f.id === id)).filter((f): f is NonNullable<typeof f> => Boolean(f));
@@ -188,10 +197,10 @@ export default function Home() {
           <div className="head rv">
             <span className="eyebrow">Our services</span>
             <h2>
-              <mark>Removals</mark>, <mark>packing</mark> and business moves under one roof
+              <mark>Removals</mark>, <mark>storage</mark> and luggage services under one roof
             </h2>
           </div>
-          <div className="grid g3">
+          <div className="grid g4 svc4">
             {svc.map((c, i) => (
               <article key={c.eyebrow} className={`svc rv${i ? ` d${i}` : ""}`}>
                 <Link className="svc-img" href={c.href} tabIndex={-1} aria-hidden="true">

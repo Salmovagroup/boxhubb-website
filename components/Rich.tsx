@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { pathExists } from "@/lib/content";
 
 /**
- * Tiny formatter for page copy: paragraphs (blank line), "- " bullet lists, "1. " numbered steps,
+ * Tiny formatter for page copy: paragraphs (blank line), "### " sub headings, "- " bullet lists, "1. " numbered steps,
  * [label](url) links and **bold**. Internal links are only rendered if the page really exists.
  */
 function inline(text: string, keyBase: string): ReactNode[] {
@@ -60,9 +60,9 @@ export function Rich({ text }: { text: string }) {
           );
         return (
           <Fragment key={bi}>
-            {lines.map((l, li) => (
-              <p key={li}>{inline(l, `${bi}-${li}`)}</p>
-            ))}
+            {lines.map((l, li) =>
+              l.startsWith("### ") ? <h3 key={li}>{inline(l.slice(4), `${bi}-${li}`)}</h3> : <p key={li}>{inline(l, `${bi}-${li}`)}</p>,
+            )}
           </Fragment>
         );
       })}

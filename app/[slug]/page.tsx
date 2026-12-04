@@ -8,6 +8,8 @@ import { areasIn, regionBySlug, type RegionKey } from "@/content/areas";
 import { extraLongDistance, routeBySlug, type Route } from "@/content/routes";
 import { serviceBySlug, services, type ServiceCopy } from "@/content/services";
 import { storageBySlug, storagePages } from "@/content/storage";
+import { luggagePages } from "@/content/luggage";
+import { Ctas } from "@/components/ui";
 import { findPage, labelFor, pages, type PlanPage } from "@/lib/content";
 import { metaFor } from "@/lib/meta";
 import { serviceSchema } from "@/lib/schema";
@@ -17,7 +19,7 @@ import { site } from "@/lib/site";
  * Every top level page that is not a core page with its own folder:
  * service pages, storage pages, long distance routes and the regional service and storage pages.
  */
-const copyBySlug = new Map<string, ServiceCopy>([...services, ...storagePages, ...extraLongDistance].map((s) => [s.slug, s]));
+const copyBySlug = new Map<string, ServiceCopy>([...services, ...storagePages, ...luggagePages, ...extraLongDistance].map((s) => [s.slug, s]));
 
 const REGIONAL = /^\/(house-removals|man-and-van|office-removals)-(central|north|south|east|west)-london$/;
 const REGIONAL_STORAGE = /^\/storage-(central|north|south|east|west)-london$/;
@@ -84,6 +86,7 @@ function crumbsFor(page: PlanPage, parent?: { name: string; href: string }) {
 }
 
 function ServicePage({ page, copy }: { page: PlanPage; copy: ServiceCopy }) {
+  if (copy.group === "Luggage storage and delivery") return <LuggagePage page={page} copy={copy} />;
   const storage = isStorage(copy);
   const faqs = pageFaqs(page.slug, {
     fallbackCategories: storage ? ["Storage"] : copy.group === "Business moves" ? ["Office and commercial"] : copy.group === "Man and van and furniture" ? ["Man and van"] : ["Booking and planning"],
@@ -108,6 +111,53 @@ function ServicePage({ page, copy }: { page: PlanPage; copy: ServiceCopy }) {
       sections={sections}
       sources={sources}
       schema={[serviceSchema({ name: page.h1, description: page.description, path: page.slug, serviceType: copy.name })]}
+    />
+  );
+}
+
+/* ---------- Luggage storage and delivery ---------- */
+
+function LuggageQuote({ copy }: { copy: ServiceCopy }) {
+  return (
+    <>
+      <p>
+        Tell us where to collect your bags, where they need to go, how many there are and when. We will come back with one fixed price for your {copy.name.toLowerCase()}, with no obligation.
+      </p>
+      <div style={{ marginTop: 16 }}>
+        <Ctas quoteHref={`/get-a-quote?s=luggage&c=${copy.quoteCat ?? "storage"}`} quoteLabel="Get a Luggage Quote" />
+      </div>
+    </>
+  );
+}
+
+function LuggagePage({ page, copy }: { page: PlanPage; copy: ServiceCopy }) {
+  const hub = page.slug === "/luggage-storage-london";
+  const airport = copy.icon === "plane" && page.slug !== "/airport-luggage-storage-london";
+  const faqs = pageFaqs(page.slug, {
+    fallbackTargets: airport ? ["/airport-luggage-storage-london"] : ["/luggage-storage-london"],
+    fallbackCategories: ["Luggage storage and delivery"],
+    min: 4,
+    max: 6,
+  });
+  const quote = <LuggageQuote copy={copy} />;
+  const sections = buildSections(page, copy.sections, {
+    areas: <AreasCovered service={copy.name} />,
+    faqs: faqs.length ? <FaqList items={faqs} /> : null,
+    quote,
+  });
+  if (!sections.some((s) => /quote/i.test(s.h2))) sections.push({ h2: "Get your free quote", body: quote });
+  const parent = hub ? undefined : airport ? { name: "Airport luggage storage", href: "/airport-luggage-storage-london" } : { name: "Luggage storage", href: "/luggage-storage-london" };
+  return (
+    <ContentPage
+      page={page}
+      crumbs={[{ name: "Services", href: "/services" }, ...(parent ? [parent] : []), { name: labelFor(page.slug), href: page.slug }]}
+      lead={copy.lead}
+      img={copy.img}
+      sections={sections}
+      related={copy.related}
+      relatedTitle="More luggage services"
+      sources={copy.sources}
+      schema={[serviceSchema({ name: page.h1, description: page.description, path: page.slug, serviceType: copy.name, area: copy.area })]}
     />
   );
 }

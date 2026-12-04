@@ -1,3 +1,4 @@
+import type { ImageKey } from "@/lib/images";
 /**
  * Service page copy. Section keys match the H2 outline in the page plan sheet.
  * Shared sections (areas we cover, why choose us, FAQs, get a quote, prices) are rendered by the template.
@@ -9,8 +10,12 @@ export type ServiceCopy = {
   slug: string;
   name: string; // short name for menus and cards
   icon: string;
-  img: "house" | "office" | "longDistance" | "packing" | "manVan" | "flat" | "storage" | "fineArt" | "team" | "hero";
-  group: "Home moves" | "Business moves" | "Man and van and furniture" | "Packing and specialist" | "Storage" | "Clearance and add ons";
+  img: ImageKey;
+  group: "Home moves" | "Business moves" | "Man and van and furniture" | "Packing and specialist" | "Storage" | "Clearance and add ons" | "Luggage storage and delivery";
+  quoteCat?: string; // luggage quote form category key, used for /get-a-quote?s=luggage&c=...
+  sources?: { label: string; url: string }[];
+  related?: string[];
+  area?: string | string[]; // schema areaServed, defaults to London
   card: string; // one line for cards
   lead: string; // first paragraph under the H1, answers the search fast
   sections: Record<string, string>;
@@ -481,26 +486,6 @@ export const services: ServiceCopy[] = [
         "Clothes, books, toys, documents, kitchenware, seasonal items, sports kit and suitcases. We cannot store food, liquids, flammable items, valuables such as cash or jewellery, or anything illegal. See [what you cannot put in storage](/blog/what-can-you-not-put-in-storage).",
       "Collection and return":
         "We collect from anywhere in London. Return delivery can be to any London address, or anywhere in the UK on request.",
-    },
-  },
-  {
-    slug: "/luggage-storage-london",
-    name: "Luggage storage",
-    icon: "key",
-    img: "storage",
-    group: "Storage",
-    card: "Suitcases collected from hotels, homes and stations, stored and returned.",
-    lead:
-      "Boxhubb London stores suitcases and luggage for travellers, students and business visitors. We collect from your hotel, home or another London address, store your bags securely and deliver them back when you need them.",
-    sections: {
-      "Collection from hotels and airports":
-        "We collect luggage from hotels, homes, offices and other London addresses. Tell us the address, time and number of bags when you book.",
-      "How long you can store":
-        "Store for a few days, weeks or months. It suits travellers between trips, students between terms and anyone moving in stages.",
-      "Prices":
-        "Luggage storage is priced per bag and by how long you store, plus collection and return. You will see the full price before you book.",
-      "Security":
-        "Bags are labelled, logged and stored in a monitored facility with controlled access.",
     },
   },
   {

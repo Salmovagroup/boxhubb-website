@@ -45,3 +45,15 @@ The FAQs tab in the project sheet marks 95 answers "Needs Boxhubb to confirm". S
 ## Forms
 
 Quote and contact forms post to `/api/lead`, which forwards to `LEAD_WEBHOOK_URL`. Until that is set, customers are offered one tap sending by WhatsApp or email, so no lead is lost. Tell us where leads should go (the CRM, an inbox or Zapier).
+
+## Luggage storage and delivery pages (added 4 Dec 2026)
+
+Thirteen pages cover every service in the brief (luggage storage, collection and delivery, five airports, left luggage, long term, special items, parcels and business, hotel and Airbnb). They are live and indexed because the client wants enquiries from them, and they make no price or cover claims. Please confirm:
+
+- Bags are sealed and labelled at collection, and returned only against the booking reference.
+- Airport handovers: Boxhubb meets customers at an agreed point at each terminal (Heathrow, Gatwick, Stansted, Luton, London City).
+- Same day luggage delivery within London, subject to availability.
+- Storage of bikes, instruments, prams, wheelchairs and mobility scooters.
+- Business accounts with monthly invoicing, parcel receiving, and exhibition deliveries (ExCeL is named).
+- A referral arrangement for hotels and Airbnb hosts.
+- Any price bands for luggage storage you want shown.

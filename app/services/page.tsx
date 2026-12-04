@@ -5,6 +5,7 @@ import { Ctas } from "@/components/ui";
 import { extraLongDistance } from "@/content/routes";
 import { services, type ServiceCopy } from "@/content/services";
 import { storagePages } from "@/content/storage";
+import { luggagePages } from "@/content/luggage";
 import { metaFor } from "@/lib/meta";
 
 const SLUG = "/services";
@@ -30,6 +31,7 @@ export default function Page() {
     { h2: "Man and van", eyebrow: "Smaller moves", lead: "One or two movers and a van for small moves, single items and collections.", body: tiles(g("Man and van and furniture")) },
     { h2: "Packing and unpacking", eyebrow: "Packing", lead: "Fragile items or the whole home, packed with proper materials and labelled by room.", body: tiles(packing) },
     { h2: "Specialist and heavy items", eyebrow: "Specialist", lead: "Heavy, valuable and awkward items moved by crews with the right kit.", body: tiles(specialist) },
+    { h2: "Luggage storage and delivery", eyebrow: "Luggage and parcels", lead: "Suitcases, airport bags, special items and business parcels collected from your door, stored safely and delivered where you need them.", body: tiles(luggagePages.filter((s) => !/heathrow|gatwick|stansted|luton|city-airport/.test(s.slug))) },
     { h2: "Storage and add ons", eyebrow: "Storage", lead: "Secure storage with collection and delivery, plus the extras that make a move easier.", body: tiles(storage) },
     {
       h2: "Not sure which service you need",
@@ -43,7 +45,7 @@ export default function Page() {
       body: <Ctas dark />,
     },
   ];
-  const items = all.filter((s) => !s.needsConfirm).map((s) => ({ name: s.name, path: s.slug }));
+  const items = [...all, ...luggagePages].filter((s) => !s.needsConfirm).map((s) => ({ name: s.name, path: s.slug }));
   return (
     <HubPage
       slug={SLUG}
@@ -53,7 +55,7 @@ export default function Page() {
           <mark>Removal services</mark> across London
         </>
       }
-      lead="House and flat removals, office moves, man and van, packing and storage. One London team, one fixed price, and every move fully insured."
+      lead="House and flat removals, office moves, man and van, packing, storage and luggage services. One London team, one fixed price, and every move fully insured."
       sections={sections}
       items={items}
       faqs={{ fallbackCategories: ["Booking and planning"], min: 4, max: 6 }}

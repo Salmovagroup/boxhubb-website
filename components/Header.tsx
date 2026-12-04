@@ -184,7 +184,7 @@ export function Header() {
                 "services",
                 "Services",
                 <Mega eyebrow="Services" all={["/services", "View all services"]} tip={["Not sure which service you need?", "Talk to our team", "/contact"]} feature={<Feature img="sofa" title="Moving home? We do the heavy lifting" text="Share your postcodes and moving date for a free, no obligation quote." href="/get-a-quote" cta="Get a removals quote" />}>
-                  <div className="mcols">
+                  <div className="mcols c5">
                     {servicesMenu.map((g) => (
                       <div key={g.title}>
                         <h5>{g.title}</h5>

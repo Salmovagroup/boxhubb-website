@@ -67,6 +67,19 @@ export const servicesMenu: { title: string; links: { href: string; label: string
       { href: "/storage-by-the-box", label: "Storage by the box" },
     ],
   },
+  {
+    title: "Luggage and parcels",
+    links: [
+      { href: "/luggage-storage-london", label: "Luggage storage" },
+      { href: "/luggage-collection-and-delivery-london", label: "Luggage delivery" },
+      { href: "/airport-luggage-storage-london", label: "Airport luggage" },
+      { href: "/left-luggage-london", label: "Left luggage" },
+      { href: "/long-term-luggage-storage-london", label: "Long term luggage" },
+      { href: "/special-item-storage-london", label: "Bikes, golf and instruments" },
+      { href: "/hotel-and-airbnb-luggage-storage-london", label: "Hotel and Airbnb guests" },
+      { href: "/parcel-storage-london", label: "Parcels and business" },
+    ],
+  },
 ];
 
 export const areasMenu = regions.map((r) => ({
