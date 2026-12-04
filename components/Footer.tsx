@@ -97,7 +97,7 @@ export function Footer() {
           </div>
           {cols.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <h4>{c.title}</h4>
+              <h2>{c.title}</h2>
               {c.links.map(([href, label]) => (
                 <Link key={href} href={href}>
                   {label}
@@ -106,7 +106,7 @@ export function Footer() {
             </nav>
           ))}
           <nav aria-label="Account">
-            <h4>Customers</h4>
+            <h2>Customers</h2>
             <a href={site.crmUrl} rel="nofollow">
               Customer login
             </a>
@@ -116,7 +116,7 @@ export function Footer() {
           </nav>
         </div>
         <nav className="ft-a" aria-label="Areas we serve">
-          <h4>Areas we serve</h4>
+          <h2>Areas we serve</h2>
           <div>
             {AREAS.map((s) => areaBySlug.get(s)).filter(Boolean).map((a) => (
               <Link key={a!.slug} href={`/areas/${a!.slug}`}>

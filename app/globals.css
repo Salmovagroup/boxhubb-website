@@ -131,11 +131,11 @@ svg.i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .need a>.i{margin-left:auto}
 
 /* Marquee */
-.mq{background:var(--brand);color:#fff;overflow:hidden;padding:16px 0}
+.mq{background:var(--brand);color:var(--dark);overflow:hidden;padding:16px 0}
 .mq-t{display:flex;width:max-content;animation:mq 46s linear infinite}
 .mq:hover .mq-t{animation-play-state:paused}
 .mq a{display:inline-flex;align-items:center;gap:14px;padding:0 22px;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
-.mq a:after{content:"";width:6px;height:6px;background:#fff;margin-left:22px}
+.mq a:after{content:"";width:6px;height:6px;background:var(--dark);margin-left:22px}
 .mq a:hover{text-decoration:underline}
 @keyframes mq{to{transform:translateX(-50%)}}
 
@@ -305,7 +305,7 @@ svg.i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 /* Footer */
 .ft{background:#000;color:#fff;padding:84px 0 36px;border-top:1px solid var(--borderD)}
 .ft-g{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:36px}
-.ft h4{font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);margin-bottom:16px}
+.ft h2{font-size:12.5px;font-weight:700;line-height:1.65;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);margin-bottom:16px}
 .ft nav{display:flex;flex-direction:column;gap:11px}
 .ft nav a,.ft-c a{color:var(--mutedD);text-decoration:none;font-size:14.5px;font-weight:500;transition:color .2s,padding .2s}
 .ft nav a:hover,.ft-c a:hover{color:var(--lime);padding-left:4px}

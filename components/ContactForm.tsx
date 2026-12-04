@@ -5,6 +5,16 @@ import { attribution } from "@/lib/attribution";
 import { Icon } from "@/components/ui";
 import { site } from "@/lib/site";
 
+/**
+ * WebMCP (declarative) annotations, so AI agents in the browser can find and use this form.
+ * Spread as plain attributes because React's types do not know them yet.
+ */
+const WEBMCP_FORM = {
+  toolname: "contact_boxhubb",
+  tooldescription: "Send an enquiry to Boxhubb London about luggage storage, luggage collection and delivery (including to London airports) or removals. The team replies within 15 minutes.",
+} as Record<string, string>;
+const param = (d: string) => ({ toolparamdescription: d }) as Record<string, string>;
+
 /** Contact form from the approved design. Posts to /api/lead, with WhatsApp and email as one tap fallbacks. */
 export function ContactForm() {
   const [f, setF] = useState({ name: "", phone: "", email: "", msg: "", consent: false, website: "" });
@@ -13,21 +23,26 @@ export function ContactForm() {
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const text = `Message from the Boxhubb website\n\nName: ${f.name}\nPhone: ${f.phone}\nEmail: ${f.email}\n\n${f.msg}`;
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Values an AI agent filled in through WebMCP may not reach React state, so read the form as a fallback.
+    const fd = new FormData(e.currentTarget);
+    const pick = (k: "name" | "phone" | "email" | "msg") => f[k] || String(fd.get(k) ?? "");
+    const v = { ...f, name: pick("name"), phone: pick("phone"), email: pick("email"), msg: pick("msg"), consent: f.consent || fd.get("consent") === "on" };
+    setF(v);
     const problems = [
-      f.name.trim().length < 2 && "Please enter your name.",
-      f.phone.replace(/\D/g, "").length < 9 && "Please enter a valid phone number.",
-      !/^\S+@\S+\.\S+$/.test(f.email.trim()) && "Please enter a valid email address.",
-      f.msg.trim().length < 5 && "Please tell us how we can help.",
-      !f.consent && "Please tick the box so we can reply to you.",
+      v.name.trim().length < 2 && "Please enter your name.",
+      v.phone.replace(/\D/g, "").length < 9 && "Please enter a valid phone number.",
+      !/^\S+@\S+\.\S+$/.test(v.email.trim()) && "Please enter a valid email address.",
+      v.msg.trim().length < 5 && "Please tell us how we can help.",
+      !v.consent && "Please tick the box so we can reply to you.",
     ].filter(Boolean) as string[];
     setErr(problems[0] ?? "");
     if (problems.length) return;
     setState("busy");
     let ok = false;
     try {
-      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, form: "contact", page: "/contact", attr: attribution() }) });
+      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...v, form: "contact", page: "/contact", attr: attribution() }) });
       ok = r.ok;
     } catch {}
     setState(ok ? "sent" : "manual");
@@ -67,25 +82,25 @@ export function ContactForm() {
     );
 
   return (
-    <form className="q-card" onSubmit={submit} noValidate>
+    <form className="q-card" onSubmit={submit} noValidate {...WEBMCP_FORM}>
       <h2 style={{ fontSize: 28, marginBottom: 6 }}>Send us a message</h2>
       <p style={{ color: "var(--muted)", marginBottom: 22 }}>Tell us how we can help and we will come straight back to you.</p>
       <div className="fg">
         <label className="fld">
           Full name
-          <input value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" required />
+          <input name="name" value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" required {...param("Full name of the person making the enquiry")} />
         </label>
         <label className="fld">
           Phone
-          <input type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" required />
+          <input name="phone" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" required {...param("UK phone number to call back on")} />
         </label>
         <label className="fld full">
           Email
-          <input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" required />
+          <input name="email" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" required {...param("Email address for the reply and a copy of the enquiry")} />
         </label>
         <label className="fld full">
           How can we help?
-          <textarea value={f.msg} onChange={(e) => set("msg", e.target.value)} required placeholder="Your move date, postcodes, or any question" />
+          <textarea name="msg" {...param("What the customer needs: luggage storage, collection or delivery, airport transfer of bags, or a removal, with dates and postcodes if known")} value={f.msg} onChange={(e) => set("msg", e.target.value)} required placeholder="Your move date, postcodes, or any question" />
         </label>
         <label className="sr-only" aria-hidden="true">
           Website
@@ -93,7 +108,7 @@ export function ContactForm() {
         </label>
       </div>
       <label className="ck" style={{ marginTop: 16, display: "flex" }}>
-        <input type="checkbox" checked={f.consent} onChange={(e) => set("consent", e.target.checked)} />
+        <input name="consent" type="checkbox" {...param("Must be ticked: the customer agrees to be contacted about this enquiry")} checked={f.consent} onChange={(e) => set("consent", e.target.checked)} />
         <span>
           I agree to be contacted about my enquiry. See our <a href="/privacy-policy">privacy policy</a>.
         </span>
