@@ -129,6 +129,12 @@ export function Footer() {
             <Link href="/cookie-policy">Cookies</Link>
             <Link href="/sitemap">Sitemap</Link>
           </span>
+          <span className="ft-credit">
+            Created &amp; SEO by{" "}
+            <a href="https://salmovatech.com" target="_blank" rel="noopener">
+              Salmova Group
+            </a>
+          </span>
         </div>
       </div>
     </footer>
