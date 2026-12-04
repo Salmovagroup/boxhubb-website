@@ -1,30 +1,136 @@
 <?php
 /**
- * cPanel lead handler for the static Boxhubb site. The quote and contact forms POST JSON to /api/lead,
- * which .htaccess rewrites here. Each request is emailed to LEAD_TO. If mail fails, the form shows
- * WhatsApp and email buttons, so no lead is lost.
+ * cPanel lead handler for the static Boxhubb site.
+ * The quote and contact forms POST JSON to /api/lead, which .htaccess rewrites here.
+ * 1. The lead is emailed to LEAD_TO as a clear HTML email (plain text included), with Reply-To set to the customer.
+ * 2. The customer gets a short confirmation email, with Reply-To set to Boxhubb.
+ * 3. Every lead is also appended to a private CSV log outside public_html, so nothing is lost if an email bounces.
+ * If sending fails, the form shows WhatsApp and email buttons instead.
  */
-const LEAD_TO = 'info@boxhubb.com';
+const LEAD_TO = 'boxhubblondon@gmail.com';
+const BRAND = 'Boxhubb London';
+const PHONE = '07909 930555';
+const WHATSAPP = 'https://wa.me/447424038141';
+
 header('Content-Type: application/json');
+header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo '{"ok":false}'; exit; }
-$d = json_decode(file_get_contents('php://input'), true);
+$raw = file_get_contents('php://input');
+if (strlen($raw) > 20000) { http_response_code(413); echo '{"ok":false}'; exit; }
+$d = json_decode($raw, true);
 if (!is_array($d)) { http_response_code(400); echo '{"ok":false}'; exit; }
-if (!empty($d['website'])) { echo '{"ok":true}'; exit; } // honeypot
-$name = trim((string)($d['name'] ?? ''));
-$email = trim((string)($d['email'] ?? ''));
-$phone = preg_replace('/\D/', '', (string)($d['phone'] ?? ''));
+if (!empty($d['website'])) { echo '{"ok":true}'; exit; } // honeypot: bots fill the hidden field
+
+$home = dirname($_SERVER['DOCUMENT_ROOT'] ?: __DIR__);
+$store = $home . '/boxhubb-leads';
+if (!is_dir($store)) @mkdir($store, 0700, true);
+
+// Simple flood protection: at most 5 submissions per IP every 10 minutes.
+$ip = $_SERVER['REMOTE_ADDR'] ?? '0';
+$rl = $store . '/rate-' . md5($ip);
+$hits = array_filter(array_map('intval', @file($rl, FILE_IGNORE_NEW_LINES) ?: []), fn($t) => $t > time() - 600);
+if (count($hits) >= 5) { http_response_code(429); echo '{"ok":false}'; exit; }
+$hits[] = time();
+@file_put_contents($rl, implode("\n", $hits));
+
+$clean = fn($v) => trim(str_replace(["\r", "\n"], ' ', substr((string)$v, 0, 2000)));
+$name = $clean($d['name'] ?? '');
+$email = $clean($d['email'] ?? '');
+$phoneRaw = $clean($d['phone'] ?? '');
+$phone = preg_replace('/\D/', '', $phoneRaw);
 if (strlen($name) < 2 || strlen($phone) < 9 || !filter_var($email, FILTER_VALIDATE_EMAIL)) { http_response_code(422); echo '{"ok":false}'; exit; }
-$skip = ['website', 'consent', 'items'];
-$lines = [];
-foreach ($d as $k => $v) {
-  if (in_array($k, $skip, true) || $v === '' || $v === null || $v === false || $v === []) continue;
+
+$isContact = ($d['form'] ?? '') === 'contact';
+$kind = $isContact ? 'Contact message' : 'Quote request';
+$service = $clean($d['service'] ?? ($isContact ? 'General enquiry' : 'Removal'));
+$first = explode(' ', $name)[0];
+
+// Readable labels for the fields the forms send.
+$labels = [
+  'service' => 'Service', 'opt' => 'Size or option', 'sub' => 'Exact service', 'how' => 'How it should work',
+  'from' => 'From / collect from', 'fromFloor' => 'Floor (from)', 'fromLift' => 'Lift (from)',
+  'to' => 'To / deliver to', 'toFloor' => 'Floor (to)', 'toLift' => 'Lift (to)',
+  'date' => 'Date', 'slot' => 'Time', 'returnDate' => 'Return date', 'itemsList' => 'Items', 'heavy' => 'Heaviest item',
+  'extras' => 'Extras', 'other' => 'Other items', 'name' => 'Name', 'phone' => 'Phone', 'email' => 'Email',
+  'contact' => 'Preferred contact', 'subject' => 'Subject', 'msg' => 'Message', 'message' => 'Message', 'notes' => 'Notes', 'page' => 'Sent from page',
+];
+$rows = [];
+foreach ($labels as $k => $label) {
+  if (!isset($d[$k])) continue;
+  $v = $d[$k];
   if (is_array($v)) $v = implode(', ', array_map('strval', $v));
-  $lines[] = ucfirst(preg_replace('/([A-Z])/', ' $1', $k)) . ': ' . substr(str_replace(["\r", "\n"], ' ', (string)$v), 0, 2000);
+  $v = $clean($v);
+  if ($v === '' || ($k === 'opt' && $isContact)) continue;
+  if ($k === 'fromLift' || $k === 'toLift') { if ($v === 'Not needed') continue; }
+  $rows[$label] = $v;
 }
-$kind = ($d['form'] ?? '') === 'contact' ? 'Contact message' : 'Quote request';
-$subject = $kind . ': ' . substr(preg_replace('/[\r\n]/', '', (string)($d['service'] ?? $name)), 0, 80);
-$host = preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'boxhubb.com');
-$headers = "From: Boxhubb website <noreply@$host>\r\nReply-To: " . str_replace(["\r", "\n"], '', $email) . "\r\nContent-Type: text/plain; charset=UTF-8";
-$ok = @mail(LEAD_TO, $subject, "New $kind from the Boxhubb website\n\n" . implode("\n", $lines) . "\n\nSent " . date('j M Y H:i'), $headers);
+
+$esc = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+$host = preg_replace(['/^www\./', '/:\d+$/'], '', $_SERVER['HTTP_HOST'] ?? 'boxhubblondon.com');
+$from = 'noreply@' . $host;
+$when = date('D j M Y, H:i');
+$waCustomer = 'https://wa.me/44' . ltrim(preg_replace('/^44/', '', $phone), '0');
+
+// ---------- 1. Email to Boxhubb ----------
+$tr = '';
+foreach ($rows as $l => $v) $tr .= '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#5b6b52;width:38%;vertical-align:top">' . $esc($l) . '</td><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#10240f;font-weight:600">' . nl2br($esc($v)) . '</td></tr>';
+$html = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif">'
+  . '<div style="max-width:620px;margin:0 auto;padding:24px">'
+  . '<div style="background:#0f3a24;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0"><div style="font-size:13px;opacity:.8">New ' . $esc(strtolower($kind)) . ' from the website</div>'
+  . '<div style="font-size:20px;font-weight:700;margin-top:4px">' . $esc($service) . '</div></div>'
+  . '<div style="background:#fff;padding:18px 22px;border-radius:0 0 12px 12px">'
+  . '<p style="margin:0 0 14px;color:#10240f">Reply to this email to answer <b>' . $esc($name) . '</b> directly, or contact them now:</p>'
+  . '<p style="margin:0 0 18px"><a href="tel:+' . $esc($phone) . '" style="background:#72a303;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700;margin-right:8px">Call ' . $esc($phoneRaw) . '</a>'
+  . '<a href="' . $esc($waCustomer) . '" style="background:#0f3a24;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700">WhatsApp</a></p>'
+  . '<table style="width:100%;border-collapse:collapse;font-size:14px">' . $tr . '</table>'
+  . '<p style="margin:16px 0 0;font-size:12px;color:#8a9680">Received ' . $esc($when) . ' via ' . $esc($host) . '</p>'
+  . '</div></div></body></html>';
+$text = "New $kind from the website\n\n";
+foreach ($rows as $l => $v) $text .= "$l: $v\n";
+$text .= "\nReceived $when via $host";
+
+function send_mail($to, $subject, $html, $text, $from, $fromName, $replyTo) {
+  $b = 'bx' . bin2hex(random_bytes(8));
+  $headers = [
+    'From: ' . mb_encode_mimeheader($fromName, 'UTF-8') . " <$from>",
+    'Reply-To: ' . $replyTo,
+    'MIME-Version: 1.0',
+    "Content-Type: multipart/alternative; boundary=\"$b\"",
+    'X-Mailer: Boxhubb website',
+  ];
+  $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$text\r\n"
+    . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$html\r\n--$b--";
+  return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, implode("\r\n", $headers), '-f' . $from);
+}
+
+$subject = "$kind: $service from $name";
+$ok = send_mail(LEAD_TO, $subject, $html, $text, $from, BRAND . ' Website', "$name <$email>");
+
+// ---------- 2. Confirmation to the customer ----------
+if ($ok) {
+  $ch = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;padding:24px">'
+    . '<div style="background:#fff;border-radius:12px;padding:24px;color:#10240f">'
+    . '<h2 style="margin:0 0 10px;color:#0f3a24">Thanks ' . $esc($first) . ', we have your request</h2>'
+    . '<p style="line-height:1.6">Our team will reply with a fixed price as soon as possible. Here is what you sent us:</p>'
+    . '<table style="width:100%;border-collapse:collapse;font-size:14px">' . $tr . '</table>'
+    . '<p style="line-height:1.6;margin-top:18px">Need to add anything, or send photos of large items? Just reply to this email, call <a href="tel:' . $esc(str_replace(' ', '', PHONE)) . '">' . PHONE . '</a> or <a href="' . WHATSAPP . '">message us on WhatsApp</a>.</p>'
+    . '<p style="margin-top:18px">' . BRAND . '</p></div></div></body></html>';
+  $ct = "Thanks $first, we have your request.\n\nOur team will reply with a fixed price as soon as possible.\n\n";
+  foreach ($rows as $l => $v) $ct .= "$l: $v\n";
+  $ct .= "\nTo add anything, reply to this email, call " . PHONE . " or WhatsApp us: " . WHATSAPP . "\n\n" . BRAND;
+  send_mail($email, 'We have your request | ' . BRAND, $ch, $ct, $from, BRAND, BRAND . ' <' . LEAD_TO . '>');
+}
+
+// ---------- 3. Private backup log ----------
+$csv = $store . '/leads.csv';
+$new = !file_exists($csv);
+if ($fh = @fopen($csv, 'a')) {
+  if ($new) fputcsv($fh, array_merge(['Received', 'Type', 'Emailed'], array_keys($labels)));
+  $line = [$when, $kind, $ok ? 'yes' : 'FAILED'];
+  foreach ($labels as $k => $_) { $v = $d[$k] ?? ''; $line[] = is_array($v) ? implode(', ', $v) : $clean($v); }
+  fputcsv($fh, $line);
+  fclose($fh);
+}
+
 http_response_code($ok ? 200 : 502);
 echo json_encode(['ok' => (bool)$ok]);
