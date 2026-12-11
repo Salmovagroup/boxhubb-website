@@ -44,7 +44,7 @@ const ADS = "AW-18627287898";
 const GTAG_INIT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
 try{if(localStorage.getItem('bx_cookie_consent')==='yes')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});}catch(e){}
-gtag('js',new Date());gtag('config','${TAG}');${GA ? `gtag('config','${GA}');` : ""}
+gtag('js',new Date());gtag('config','${TAG}');gtag('config','${ADS}');${GA ? `gtag('config','${GA}');` : ""}
 document.addEventListener('click',function(e){var l=e.target.closest?e.target.closest('a'):null;if(!l||typeof gtag!=='function')return;var h=(l.getAttribute('href')||'').toLowerCase();
 if(h.indexOf('tel:')===0){gtag('event','conversion',{send_to:'${ADS}/npz7CMeUw8odENq2l7JF',value:1.0,currency:'GBP'});}
 else if(h.indexOf('wa.me')>-1||h.indexOf('whatsapp')>-1){gtag('event','conversion',{send_to:'${ADS}/pMhaCMqUw8odENq2l7JF',value:1.0,currency:'GBP'});}},true);`;
