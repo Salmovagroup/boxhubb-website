@@ -11,7 +11,7 @@
 const LEAD_TO = 'boxhubblondon@gmail.com';
 const BRAND = 'Boxhubb London';
 const PHONE = '07909 930555';
-const WHATSAPP = 'https://wa.me/447424038141';
+const WHATSAPP = 'https://wa.me/447909930555';
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');

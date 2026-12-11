@@ -18,10 +18,10 @@ export const site = {
     href: "tel:+447909930555",
     e164: "+447909930555",
   },
-  // WhatsApp number used on the approved design (boxhubb.salmovagroup.com)
+  // WhatsApp number (changed to the main number 07909 930555 on 11 Dec 2026 at the owner's request)
   whatsapp: {
-    href: "https://wa.me/447424038141",
-    display: "07424 038141",
+    href: "https://wa.me/447909930555",
+    display: "07909 930555",
   },
   email: "info@boxhubb.com",
   address: {

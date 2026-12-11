@@ -1,251 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect } from "react";
 import { Icon } from "@/components/ui";
 import { site } from "@/lib/site";
 import { attribution } from "@/lib/attribution";
 
-type Msg = { who: "bot" | "me"; body: ReactNode; replies?: Reply[] };
-type Reply = "quote" | "removals" | "office" | "storage" | "human";
-
-const LABEL: Record<Reply, string> = { quote: "Get a quote", removals: "Removals", office: "Office moves", storage: "Luggage storage", human: "Speak to our team" };
-
-function answer(k: Reply): Msg {
-  const wa = site.whatsapp.href;
-  const a: Record<Reply, Msg> = {
-    quote: {
-      who: "bot",
-      body: (
-        <>
-          Our quote form takes about a minute, and we reply with a fixed price within 15 minutes.
-          <br />
-          <Link className="btn btn-lime" href="/get-a-quote">
-            <Icon name="quote" />
-            Open the quote form
-          </Link>
-        </>
-      ),
-      replies: ["storage", "removals", "human"],
-    },
-    removals: {
-      who: "bot",
-      body: (
-        <>
-          We move flats, houses and single items across London and to anywhere in the UK, with packing if you need it.
-          <br />
-          <Link className="btn btn-lime" href="/get-a-quote">
-            Removals quote
-          </Link>
-          <Link className="btn btn-line" href="/house-removals-london">
-            House removals
-          </Link>
-        </>
-      ),
-      replies: ["office", "storage", "human"],
-    },
-    office: {
-      who: "bot",
-      body: (
-        <>
-          We plan office moves around your working hours, with IT and furniture labelled by desk.
-          <br />
-          <Link className="btn btn-lime" href="/get-a-quote">
-            Business quote
-          </Link>
-          <Link className="btn btn-line" href="/office-removals-london">
-            Office removals
-          </Link>
-        </>
-      ),
-      replies: ["removals", "storage", "human"],
-    },
-    storage: {
-      who: "bot",
-      body: (
-        <>
-          We collect your bags from your hotel, home or office anywhere in London, store them safely and deliver them when and where you need them, including all five London airports.
-          <br />
-          <Link className="btn btn-lime" href="/get-a-quote?s=luggage">
-            Book luggage storage
-          </Link>
-          <Link className="btn btn-line" href="/luggage-storage-london">
-            How it works
-          </Link>
-        </>
-      ),
-      replies: ["removals", "quote", "human"],
-    },
-    human: {
-      who: "bot",
-      body: (
-        <>
-          Of course. Type your message below, or reach us directly:
-          <br />
-          <a className="btn btn-lime" href={wa} target="_blank" rel="noopener">
-            <Icon name="chat" />
-            WhatsApp
-          </a>
-          <a className="btn btn-line" href={site.phone.href}>
-            <Icon name="phone" />
-            {site.phone.display}
-          </a>
-        </>
-      ),
-      replies: ["quote"],
-    },
-  };
-  return a[k];
-}
-
-/** Call back request inside the chat: sends the visitor's message, name and number to the team (and the CRM). */
-function ChatLead({ msg, page }: { msg: string; page: string }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
-  const [err, setErr] = useState("");
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (name.trim().length < 2) return setErr("Please enter your name.");
-    if (phone.replace(/\D/g, "").length < 9) return setErr("Please enter a valid phone number.");
-    setErr("");
-    setState("busy");
-    let ok = false;
-    try {
-      const r = await fetch("/api/lead", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ form: "chat", name: name.trim(), phone: phone.trim(), msg, page, attr: attribution() }),
-      });
-      ok = r.ok;
-    } catch {}
-    try {
-      (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: "generate_lead", form: "chat" });
-    } catch {}
-    setState(ok ? "sent" : "error");
-  };
-  if (state === "sent") return <b>Thanks {name.trim().split(" ")[0]}, we have your message and will call you back within 15 minutes.</b>;
+/** WhatsApp logo (glyph only), used on the floating WhatsApp button. */
+function WaLogo() {
   return (
-    <form className="chat-lead" onSubmit={submit}>
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" autoComplete="name" />
-      <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" aria-label="Phone number" autoComplete="tel" inputMode="tel" />
-      {err ? <small role="alert">{err}</small> : null}
-      {state === "error" ? <small role="alert">Sorry, that did not send. Please use WhatsApp below.</small> : null}
-      <button className="btn btn-lime" disabled={state === "busy"}>
-        <Icon name="phone" />
-        {state === "busy" ? "Sending" : "Call me back"}
-      </button>
-    </form>
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="currentColor">
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.39 9.39 0 0 1-1.44-5.01c0-5.19 4.23-9.42 9.43-9.42a9.36 9.36 0 0 1 6.66 2.76 9.36 9.36 0 0 1 2.76 6.67c0 5.2-4.23 9.42-9.43 9.42m8.02-17.44A11.27 11.27 0 0 0 12.05.75C5.8.75.71 5.84.71 12.1c0 2 .52 3.95 1.52 5.67L.61 23.25l5.61-1.47a11.3 11.3 0 0 0 5.82 1.48h.01c6.25 0 11.34-5.09 11.34-11.34 0-3.03-1.18-5.88-3.32-8.02" />
+    </svg>
   );
 }
 
-/** Floating quote button, call and chat buttons, the chat popup and the mobile quick bar. */
+/** Floating WhatsApp, call and quote buttons, and the mobile quick bar. */
 export function Fab() {
-  const pathname = usePathname();
-  const [chat, setChat] = useState(false);
-  const [tease, setTease] = useState(false);
-  const [typing, setTyping] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [text, setText] = useState("");
-  const body = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     attribution(); // note the landing page and source of this visit for the CRM
-    const t = setTimeout(() => {
-      let seen = false;
-      try {
-        seen = !!sessionStorage.getItem("bxTease");
-      } catch {}
-      if (!seen) setTease(true);
-    }, 6000);
-    return () => clearTimeout(t);
   }, []);
 
-  useEffect(() => setChat(false), [pathname]);
-
-  useEffect(() => {
-    document.body.classList.toggle("chat-open", chat);
-  }, [chat]);
-
-  useEffect(() => {
-    body.current?.scrollTo({ top: body.current.scrollHeight });
-  }, [msgs, typing]);
-
-  const dismiss = () => {
-    setTease(false);
-    try {
-      sessionStorage.setItem("bxTease", "1");
-    } catch {}
-  };
-
-  const bot = (m: Msg) => {
-    setTyping(true);
-    setTimeout(() => {
-      setTyping(false);
-      setMsgs((x) => [...x, m]);
-    }, 750);
-  };
-
-  const toggle = (o: boolean) => {
-    setChat(o);
-    dismiss();
-    if (o && !msgs.length) bot({ who: "bot", body: "Hi, welcome to Boxhubb. How can we help you today?", replies: ["storage", "quote", "removals", "office", "human"] });
-  };
-
-  const pick = (k: Reply) => {
-    setMsgs((x) => [...x.map((m) => ({ ...m, replies: undefined })), { who: "me", body: LABEL[k] }]);
-    bot(answer(k));
-  };
-
-  const send = (e: React.FormEvent) => {
-    e.preventDefault();
-    const t = text.trim();
-    if (!t) return;
-    setText("");
-    setMsgs((x) => [...x.map((m) => ({ ...m, replies: undefined })), { who: "me", body: t }]);
-    bot({
-      who: "bot",
-      body: (
-        <>
-          Thanks. Leave your name and number and our team will call you back within 15 minutes, or send it on WhatsApp.
-          <ChatLead msg={t} page={pathname} />
-          <a className="btn btn-lime" href={`${site.whatsapp.href}?text=${encodeURIComponent(t)}`} target="_blank" rel="noopener">
-            <Icon name="chat" />
-            Send on WhatsApp
-          </a>
-          <a className="btn btn-line" href={site.phone.href}>
-            <Icon name="phone" />
-            Call us
-          </a>
-        </>
-      ),
-      replies: ["quote", "human"],
-    });
-  };
+  const wa = `${site.whatsapp.href}?text=${encodeURIComponent("Hello Boxhubb, I would like a quote please.")}`;
 
   return (
     <>
       <div className="dock">
-        <button className={`tease${tease ? " on" : ""}`} type="button" onClick={() => toggle(true)}>
-          <span>
-            Hi there. Need a quote or have a question? <b>Chat with us.</b>
-          </span>
-          <span
-            className="x"
-            role="button"
-            aria-label="Dismiss"
-            onClick={(e) => {
-              e.stopPropagation();
-              dismiss();
-            }}
-          >
-            <Icon name="x" />
-          </span>
-        </button>
-        <button className="dock-m" type="button" aria-label="Open live chat" title="Chat with us" onClick={() => toggle(!chat)}>
-          <Icon name="chat" />
-        </button>
+        <a className="dock-m dock-wa" href={wa} target="_blank" rel="noopener" aria-label="Message us on WhatsApp" title={`WhatsApp ${site.whatsapp.display}`}>
+          <WaLogo />
+        </a>
         <a className="dock-m" href={site.phone.href} aria-label="Call us" title={`Call ${site.phone.display}`}>
           <Icon name="phone" className="ring" />
         </a>
@@ -265,8 +48,8 @@ export function Fab() {
           <Icon name="phone" className="ring" />
           Call
         </a>
-        <a href={site.whatsapp.href} target="_blank" rel="noopener">
-          <Icon name="chat" />
+        <a href={wa} target="_blank" rel="noopener">
+          <WaLogo />
           WhatsApp
         </a>
         <Link className="mq-q shine" href="/get-a-quote">
@@ -274,53 +57,6 @@ export function Fab() {
           Free Quote
         </Link>
       </nav>
-
-      <section className={`chat${chat ? " on" : ""}`} aria-label="Chat with Boxhubb" aria-hidden={!chat}>
-        <div className="chat-h">
-          <span className="av">B</span>
-          <span>
-            <b>Boxhubb team</b>
-            <small>
-              <span className="dot" />
-              Replies within 15 mins
-            </small>
-          </span>
-          <button type="button" aria-label="Close chat" onClick={() => toggle(false)}>
-            <Icon name="x" />
-          </button>
-        </div>
-        <div className="chat-b" ref={body} aria-live="polite">
-          {msgs.map((m, i) => (
-            <div key={i} style={{ display: "contents" }}>
-              <div className={`msg ${m.who}`}>{m.body}</div>
-              {m.replies ? (
-                <div className="qr">
-                  {m.replies.map((k) => (
-                    <button key={k} type="button" onClick={() => pick(k)}>
-                      {LABEL[k]}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ))}
-          {typing ? (
-            <div className="msg bot">
-              <span className="typing">
-                <i />
-                <i />
-                <i />
-              </span>
-            </div>
-          ) : null}
-        </div>
-        <form className="chat-f" onSubmit={send}>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type your message" aria-label="Your message" autoComplete="off" />
-          <button aria-label="Send message">
-            <Icon name="send" />
-          </button>
-        </form>
-      </section>
     </>
   );
 }

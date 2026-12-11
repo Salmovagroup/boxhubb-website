@@ -5,7 +5,7 @@ require_once __DIR__ . '/lib/ops.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 const PHONE = '07909 930555';
-const WHATSAPP = 'https://wa.me/447424038141';
+const WHATSAPP = 'https://wa.me/447909930555';
 $t = $_GET['t'] ?? '';
 $job = null; $events = [];
 if (is_string($t) && preg_match('/^[a-f0-9]{24}$/', $t)) {

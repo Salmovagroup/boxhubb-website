@@ -639,3 +639,7 @@ button.dock-m:after{content:"";position:absolute;top:2px;right:2px;width:12px;he
 .bk-g .m-full{grid-column:1/-1}
 .bk-nav .btn-line{flex:0 0 auto;padding:0 18px}
 }
+/* Floating WhatsApp button (replaced the live chat, 11 Dec 2026) */
+.dock-m.dock-wa{width:58px;height:58px;background:#25d366;color:#fff;border-color:#25d366;box-shadow:0 10px 26px rgba(37,211,102,.45)}
+.dock-m.dock-wa:hover{background:#1ebe5b;color:#fff}
+.mbar svg{width:20px;height:20px}
