@@ -192,9 +192,8 @@ try {
 
     case 'lead_delete':
       if (!$post) fail('Method not allowed', 405);
-      if (!$isAdmin) fail('Only an admin can delete leads.', 403);
-      $db->prepare('DELETE FROM leads WHERE id = ?')->execute([(int)(body()['id'] ?? 0)]);
-      out(['ok' => true]);
+      // Leads can never be deleted (owner's rule, 11 Dec 2026). Mark unwanted leads as Lost instead.
+      fail('Leads cannot be deleted. Move the lead to Lost instead.', 403);
 
     case 'users':
       if (!$isAdmin) fail('Only an admin can manage team logins.', 403);
