@@ -161,7 +161,7 @@ function crm_add_web_lead(array $d, bool $isContact, bool $isChat = false): int 
     if ($category === 'luggage' && $n > 0) $bags = $n;
   }
   $detailKeys = ['opt' => 'Size or option', 'sub' => 'Exact service', 'how' => 'How it should work', 'fromFloor' => 'Floor (from)', 'fromLift' => 'Lift (from)',
-    'toFloor' => 'Floor (to)', 'toLift' => 'Lift (to)', 'heavy' => 'Heaviest item', 'other' => 'Other items', 'subject' => 'Subject'];
+    'toFloor' => 'Floor (to)', 'toLift' => 'Lift (to)', 'returnSlot' => 'Return time', 'heavy' => 'Heaviest item', 'other' => 'Other items', 'subject' => 'Subject'];
   $details = [];
   foreach ($detailKeys as $k => $label) {
     $v = $s($d[$k] ?? '');
@@ -179,7 +179,7 @@ function crm_add_web_lead(array $d, bool $isContact, bool $isChat = false): int 
   foreach (['utm_source' => 'UTM source', 'utm_medium' => 'UTM medium', 'utm_campaign' => 'UTM campaign', 'utm_term' => 'UTM keyword'] as $k => $label) {
     if (!empty($attr[$k])) $details[$label] = $s($attr[$k], 200);
   }
-  $formName = $isChat ? 'Website chat' : ($isContact ? 'Website contact form' : 'Website quote form');
+  $formName = $isChat ? 'Website chat' : ($isContact ? 'Website contact form' : (($d['form'] ?? '') === 'booking' ? 'Luggage booking form' : 'Website quote form'));
 
   $now = crm_now();
   $db = crm_db();

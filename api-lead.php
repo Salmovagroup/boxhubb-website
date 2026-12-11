@@ -44,7 +44,8 @@ $hasEmail = (bool)filter_var($email, FILTER_VALIDATE_EMAIL);
 if (strlen($name) < 2 || strlen($phone) < 9 || (!$hasEmail && !$isChat)) { http_response_code(422); echo '{"ok":false}'; exit; }
 
 $isContact = ($d['form'] ?? '') === 'contact' || $isChat;
-$kind = $isChat ? 'Call back request' : ($isContact ? 'Contact message' : 'Quote request');
+$isBooking = ($d['form'] ?? '') === 'booking'; // quick booking form at the top of the luggage pages
+$kind = $isChat ? 'Call back request' : ($isContact ? 'Contact message' : ($isBooking ? 'Booking request' : 'Quote request'));
 $service = $clean($d['service'] ?? ($isChat ? 'Website chat' : ($isContact ? 'General enquiry' : 'Removal')));
 $first = explode(' ', $name)[0];
 
@@ -53,7 +54,7 @@ $labels = [
   'service' => 'Service', 'opt' => 'Size or option', 'sub' => 'Exact service', 'how' => 'How it should work',
   'from' => 'From / collect from', 'fromFloor' => 'Floor (from)', 'fromLift' => 'Lift (from)',
   'to' => 'To / deliver to', 'toFloor' => 'Floor (to)', 'toLift' => 'Lift (to)',
-  'date' => 'Date', 'slot' => 'Time', 'returnDate' => 'Return date', 'itemsList' => 'Items', 'heavy' => 'Heaviest item',
+  'date' => 'Date', 'slot' => 'Time', 'returnDate' => 'Return date', 'returnSlot' => 'Return time', 'itemsList' => 'Items', 'heavy' => 'Heaviest item',
   'extras' => 'Extras', 'other' => 'Other items', 'name' => 'Name', 'phone' => 'Phone', 'email' => 'Email',
   'contact' => 'Preferred contact', 'subject' => 'Subject', 'msg' => 'Message', 'message' => 'Message', 'notes' => 'Notes', 'page' => 'Sent from page',
 ];
