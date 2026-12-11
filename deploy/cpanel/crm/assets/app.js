@@ -479,7 +479,6 @@
                 <div class="row" style="margin-top:8px"><button class="btn btn-dark btn-sm">Add to activity</button><span class="muted small">Logging a call, WhatsApp or email moves a new lead to Contacted.</span></div></form>
               <div class="tl" style="margin-top:12px">${activity.map((a) => `<div class="tl-i k-${h(a.kind)}"><span class="tl-ic">${ic(kindIc[a.kind] || "note")}</span><div><div class="tl-b">${kindName[a.kind] ? `<b>${h(kindName[a.kind])}:</b> ` : ""}${h(a.body)}</div><div class="tl-m">${h(a.user || "Boxhubb CRM")} · ${h(dt(a.created_at))}</div></div></div>`).join("")}</div>
             </div></section>
-          ${S.me.role === "admin" ? `<div><button class="btn btn-red btn-sm" id="del">Delete this lead</button></div>` : ""}
         </div>
       </div>`;
     page().querySelectorAll("[data-st]").forEach((b) => (b.onclick = async () => {
@@ -507,11 +506,6 @@
     }));
     document.getElementById("ed").onclick = () => leadModal(l);
     document.getElementById("cb").onclick = () => jobModal(null, { lead_id: l.id, kind: l.category === "removals" ? "removal" : l.category === "storage" ? "storage" : "luggage", name: l.name, phone: l.phone, email: l.email, service: l.service, collect_addr: l.from_addr, deliver_addr: l.to_addr, collect_date: l.job_date, collect_time: l.time_slot, deliver_date: l.return_date, bags: l.bags || 0, items: l.items, price: l.value, notes: l.message });
-    const del = document.getElementById("del");
-    if (del) del.onclick = async () => {
-      if (!window.confirm(`Delete ${l.name} (${ref(l.id)}) and all its notes? This cannot be undone.`)) return;
-      try { await api("lead_delete", { id }); toast("Lead deleted."); location.hash = "#/leads"; refreshBadge(); } catch (err) { toast(h(err.message)); }
-    };
   }
 
   /* ---------- new or edit lead ---------- */
