@@ -33,6 +33,7 @@ export function ContentPage({
   meta,
   schema,
   heroExtra,
+  heroAside,
 }: {
   page: PlanPage;
   crumbs: Crumb[];
@@ -46,13 +47,14 @@ export function ContentPage({
   meta?: { icon: string; text: string }[];
   schema?: object[];
   heroExtra?: ReactNode;
+  heroAside?: ReactNode;
 }) {
   const shown = sections.filter((s) => s.body);
   const relatedLinks = Array.from(new Set((related ?? page.links).filter((l) => l !== page.slug && l !== "/get-a-quote" && pathExists(l))));
   return (
     <>
       {schema?.length ? <JsonLd data={schema} /> : null}
-      <PageHero crumbs={crumbs} title={page.h1} lead={lead} img={img}>
+      <PageHero crumbs={crumbs} title={page.h1} lead={lead} img={img} aside={heroAside}>
         {heroExtra}
       </PageHero>
       <section className="sec">

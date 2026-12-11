@@ -10,6 +10,7 @@ import { serviceBySlug, services, type ServiceCopy } from "@/content/services";
 import { storageBySlug, storagePages } from "@/content/storage";
 import { luggagePages } from "@/content/luggage";
 import { Ctas } from "@/components/ui";
+import { LuggageBooking } from "@/components/LuggageBooking";
 import { findPage, labelFor, pages, type PlanPage } from "@/lib/content";
 import { metaFor } from "@/lib/meta";
 import { serviceSchema } from "@/lib/schema";
@@ -124,11 +125,23 @@ function LuggageQuote({ copy }: { copy: ServiceCopy }) {
         Tell us where to collect your bags, where they need to go, how many there are and when. We will come back with one fixed price for your {copy.name.toLowerCase()}, with no obligation.
       </p>
       <div style={{ marginTop: 16 }}>
-        <Ctas quoteHref={`/get-a-quote?s=luggage&c=${copy.quoteCat ?? "storage"}`} quoteLabel="Get a Luggage Quote" />
+        <Ctas quoteHref="#book" quoteLabel="Book your collection" />
       </div>
     </>
   );
 }
+
+/** What the booking form at the top of each luggage page starts on. Exact options are in lib/luggage-options.ts. */
+const BOOKING: Record<string, { sub?: string; how?: string }> = {
+  "/luggage-collection-and-delivery-london": { how: "Collect and deliver" },
+  "/heathrow-luggage-storage": { sub: "Heathrow" },
+  "/gatwick-luggage-storage": { sub: "Gatwick" },
+  "/stansted-luggage-storage": { sub: "Stansted" },
+  "/luton-airport-luggage-storage": { sub: "Luton" },
+  "/london-city-airport-luggage-storage": { sub: "London City" },
+  "/long-term-luggage-storage-london": { how: "Long term (30 days or more)" },
+  "/parcel-storage-london": { sub: "Parcel storage" },
+};
 
 function LuggagePage({ page, copy }: { page: PlanPage; copy: ServiceCopy }) {
   const hub = page.slug === "/luggage-storage-london";
@@ -155,6 +168,7 @@ function LuggagePage({ page, copy }: { page: PlanPage; copy: ServiceCopy }) {
       img={copy.img}
       sections={sections}
       related={copy.related}
+      heroAside={<LuggageBooking cat={copy.quoteCat ?? "storage"} {...BOOKING[page.slug]} page={page.slug} />}
       relatedTitle="More luggage services"
       sources={copy.sources}
       schema={[serviceSchema({ name: page.h1, description: page.description, path: page.slug, serviceType: copy.name, area: copy.area })]}

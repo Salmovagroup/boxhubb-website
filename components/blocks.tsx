@@ -100,6 +100,7 @@ export function PageHero({
   badges = true,
   ctas = true,
   children,
+  aside,
 }: {
   crumbs: Crumb[];
   title: ReactNode;
@@ -108,7 +109,24 @@ export function PageHero({
   badges?: boolean;
   ctas?: boolean;
   children?: ReactNode;
+  /** Shown in place of the photo, for example the luggage booking form. */
+  aside?: ReactNode;
 }) {
+  if (aside)
+    return (
+      <section className="ph on-dark ph-book">
+        <div className="wrap">
+          <div className="ph-l">
+            <Breadcrumbs items={crumbs} />
+            <h1>{title}</h1>
+            {lead ? <p className="lead">{lead}</p> : null}
+            {badges ? <Badges /> : null}
+            {children}
+          </div>
+          <div className="ph-aside">{aside}</div>
+        </div>
+      </section>
+    );
   return (
     <section className={`ph on-dark${img ? "" : " solo"}`}>
       <div className="wrap">

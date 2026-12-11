@@ -580,3 +580,62 @@ button.dock-m:after{content:"";position:absolute;top:2px;right:2px;width:12px;he
 @media (max-width:700px){.q-svc .pick:last-child{grid-column:1/-1}}
 .ft-credit a{margin-left:0!important;color:#fff!important;font-weight:700}.ft-credit a:hover{color:var(--lime)!important}
 .post-meta{margin-top:14px;font-size:14px;opacity:.85;font-weight:600}
+/* Luggage booking form in the hero of every luggage page */
+.ph-book .wrap{grid-template-columns:minmax(0,1fr) minmax(0,540px);align-items:start;gap:48px;padding-top:44px;padding-bottom:56px}
+.ph-book .ph-l{padding-top:12px}
+.bk{background:#fff;color:var(--forest);border-radius:20px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.45);border-top:5px solid var(--brand);scroll-margin-top:calc(var(--hh) + 12px)}
+.bk-h{margin-bottom:14px}
+.bk-t{font-size:22px;font-weight:800;line-height:1.25;margin:0}
+.bk-s{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
+.bk-steps{display:flex;gap:8px;list-style:none;margin:0 0 16px;padding:0}
+.bk-steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-sm);background:#f3f6f1;font-size:13.5px;font-weight:700;color:var(--muted)}
+.bk-steps i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--border);font-size:12px}
+.bk-steps li.cur{background:var(--tint);color:var(--forest)}
+.bk-steps li.cur i{background:var(--brand);border-color:var(--brand);color:#fff}
+.bk-steps li.done i{background:var(--forest);border-color:var(--forest);color:var(--lime)}
+.bk-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;animation:fadeUp .35s ease}
+.bk-g .full{grid-column:1/-1}
+.bk .fld{gap:5px;font-size:12.5px;letter-spacing:.02em}
+.bk .fld input,.bk .fld select,.bk .fld textarea{min-height:46px;padding:9px 12px;font-size:15px}
+.bk .fld textarea{min-height:72px}
+.bk-cnts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bk-cnts .bk-l,.bk-hint{grid-column:1/-1}
+.bk-hint{font-size:11.5px;line-height:1.4;color:var(--muted);font-weight:500}
+.bk-cnts .bk-l{margin:0}
+.bk-cnt{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 6px 6px 10px;border:1.5px solid var(--border);border-radius:var(--r-sm);transition:border-color .2s,background .2s}
+.bk-cnt.has{border-color:var(--forest);background:var(--tint)}
+.bk-cnt b{font-size:13.5px;line-height:1.2}
+.bk-cnt .cnt{gap:2px}
+.bk-cnt .cnt span{min-width:20px}
+.bk-cnt .cnt button{width:32px;height:32px;font-size:17px}
+.bk-l{margin:0 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.bk-x{display:flex;flex-wrap:wrap;gap:6px}
+.bk-x .ck{min-height:38px;padding:7px 11px;font-size:13px;gap:8px}
+.bk-x .ck input{width:16px;height:16px}
+.bk-ok{align-items:flex-start;font-size:12.5px;line-height:1.5;font-weight:500;padding:10px 12px}
+.bk-ok a{color:var(--forest);font-weight:700}
+.bk .err{margin-top:12px;font-size:13.5px;padding:10px 12px}
+.bk-nav{display:flex;gap:10px;margin-top:16px}
+.bk-nav .btn-lime{flex:1}
+.bk-nav .btn{min-height:52px}
+.bk-nav .btn[disabled]{opacity:.7;cursor:wait}
+.bk-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;list-style:none;margin:12px 0 0;padding:0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.bk-trust li{display:inline-flex;align-items:center;gap:5px}.bk-trust .i{width:14px;height:14px;color:var(--leaf)}
+.bk-done{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.bk-done p{margin:0}
+.bk-done .btn{width:100%}
+@media (max-width:980px){
+.ph-book .wrap{display:flex;flex-direction:column;gap:18px;padding-top:24px;padding-bottom:36px}
+.ph-book .ph-l{display:contents}
+.ph-book .ph-l>*{order:3}
+.ph-book .ph-l>nav,.ph-book .ph-l>h1{order:1}
+.ph-book .ph-aside{order:2;width:100%}
+}
+@media (max-width:560px){
+.bk{padding:18px 16px;border-radius:16px}
+.bk-t{font-size:19px}
+.bk-cnts{grid-template-columns:minmax(0,1fr)}
+.bk-cnt .cnt button{width:40px;height:40px}
+.bk-g .m-full{grid-column:1/-1}
+.bk-nav .btn-line{flex:0 0 auto;padding:0 18px}
+}
