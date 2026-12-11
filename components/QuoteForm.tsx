@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { attribution } from "@/lib/attribution";
+import { leadConversion } from "@/lib/conversions";
 import { Icon } from "@/components/ui";
 import { site } from "@/lib/site";
 import { BAGS, HEAVY, HOW, LUGGAGE, LUGGAGE_EXTRAS } from "@/lib/luggage-options";
@@ -267,6 +268,7 @@ export function QuoteForm() {
         body: JSON.stringify({ ...q, service: lug ? `Luggage: ${q.opt}${q.sub ? `, ${q.sub}` : ""}` : s.n, itemsList: items, page: "/get-a-quote", attr: attribution() }),
       });
       ok = r.ok;
+      if (ok) leadConversion();
     } catch {}
     try {
       (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: "generate_lead", form: "quote", service: s.n });

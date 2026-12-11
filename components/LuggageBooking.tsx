@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { attribution } from "@/lib/attribution";
+import { leadConversion } from "@/lib/conversions";
 import { HEAVY, HOW, LUGGAGE, LUGGAGE_EXTRAS } from "@/lib/luggage-options";
 import { Icon } from "@/components/ui";
 import { site } from "@/lib/site";
@@ -147,6 +148,7 @@ export function LuggageBooking({ cat, sub = "", how = "Collect, store and return
         }),
       });
       ok = r.ok;
+      if (ok) leadConversion();
     } catch {}
     try {
       (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: "generate_lead", form: "luggage_booking", service });
