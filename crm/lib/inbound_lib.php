@@ -128,6 +128,8 @@ function inb_html_to_text(string $html): string {
 /** Keeps only the new part of a reply: drops the quoted earlier email and the usual reply headers. */
 function inb_strip_quote(string $text): string {
   $text = str_replace(["\r\n", "\r", "\xC2\xA0"], ["\n", "\n", ' '], $text);
+  // Gmail and Apple Mail often wrap "On <date> <name> wrote:" over two or three lines.
+  $text = ltrim(preg_replace('/\n[ \t]*On [^\n]{4,250}?(\n[^\n]{0,120}?){0,2}wrote:.*$/s', '', "\n" . $text));
   $out = [];
   foreach (explode("\n", $text) as $line) {
     $t = trim($line);
