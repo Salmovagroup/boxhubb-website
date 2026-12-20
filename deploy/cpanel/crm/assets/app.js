@@ -544,12 +544,14 @@
           <p class="err" id="eme" role="alert"></p>
           <div class="row"><button class="btn btn-brand" id="ems">${ic("mail")} Send email</button><button type="button" class="btn btn-line em-pv-btn" id="emp">Preview</button><button type="button" class="btn btn-ghost" data-x>Cancel</button></div>
         </div>
-        <div class="em-pv"><div class="em-pv-h">Preview</div><iframe title="Email preview" sandbox="" id="emf"></iframe></div>
+        <div class="em-pv"><div class="em-pv-h">Preview</div><iframe title="Email preview" sandbox="allow-same-origin" id="emf"></iframe></div>
       </div></form>`;
     document.body.appendChild(m);
     const f = m.querySelector("form");
     const frame = m.querySelector("#emf");
     const err = m.querySelector("#eme");
+    // The CRM's security policy blocks inline style attributes inside the preview, so apply them through the style API instead.
+    frame.onload = () => { try { frame.contentDocument.querySelectorAll("[style]").forEach((el) => (el.style.cssText = el.getAttribute("style"))); } catch (e) {} };
     let timer = 0, seq = 0;
     const apply = (k) => { f.subject.value = T[k].subject; f.body.value = T[k].body; preview(); };
     const data = () => ({ id: l.id, subject: f.subject.value, body: f.body.value, summary: f.summary.checked });
