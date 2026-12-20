@@ -26,6 +26,7 @@ function inb_key(): string {
 
 /** Processes every queued email (oldest first). Safe to call often: a lock stops two runs at once. */
 function inb_process_queue(int $max = 30): int {
+  inb_key(); // makes sure the pipe has a key to wake crm/inbox.php with
   $files = glob(inb_dir() . '/*.eml') ?: [];
   if (!$files) return 0;
   $lock = @fopen(crm_data_dir() . '/inbound.lock', 'c');
