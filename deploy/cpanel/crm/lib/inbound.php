@@ -38,8 +38,25 @@ function inb_split(string $raw): array {
 }
 
 function inb_header_decode(string $v): string {
-  $d = @iconv_mime_decode($v, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
-  return trim($d !== false ? $d : $v);
+  // The server's command line PHP has no iconv, so use mbstring when it is there, else decode by hand.
+  if (function_exists('iconv_mime_decode')) { $d = @iconv_mime_decode($v, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8'); if ($d !== false) return trim($d); }
+  if (function_exists('mb_decode_mimeheader')) return trim(mb_decode_mimeheader($v));
+  $v = preg_replace('/\?=\s+=\?/', '?==?', $v);
+  return trim(preg_replace_callback('/=\?([^?]+)\?([bq])\?([^?]*)\?=/i', function ($m) {
+    $t = strtolower($m[2]) === 'b' ? base64_decode($m[3]) : quoted_printable_decode(str_replace('_', ' ', $m[3]));
+    return inb_to_utf8((string)$t, $m[1]);
+  }, $v));
+}
+
+function inb_sub(string $s, int $start, int $len): string { return function_exists('mb_substr') ? mb_substr($s, $start, $len) : substr($s, $start, $len); }
+
+function inb_to_utf8(string $s, string $cs): string {
+  $cs = strtolower(trim($cs)) ?: 'utf-8';
+  if ($cs === 'utf-8' || $cs === 'us-ascii') return $s;
+  if (function_exists('iconv')) { $c = @iconv($cs, 'UTF-8//IGNORE', $s); if ($c !== false) return $c; }
+  if (function_exists('mb_convert_encoding')) { try { $c = @mb_convert_encoding($s, 'UTF-8', $cs); if (is_string($c)) return $c; } catch (Throwable $e) {} }
+  if (in_array($cs, ['iso-8859-1', 'windows-1252', 'latin1'], true) && function_exists('utf8_encode')) return @utf8_encode($s);
+  return $s;
 }
 
 function inb_param(string $header, string $name): string {
@@ -51,8 +68,7 @@ function inb_decode_body(string $body, array $h): string {
   if ($enc === 'base64') $body = (string)base64_decode(preg_replace('/\s+/', '', $body));
   elseif ($enc === 'quoted-printable') $body = quoted_printable_decode($body);
   $cs = inb_param($h['content-type'] ?? '', 'charset') ?: 'UTF-8';
-  if (strcasecmp($cs, 'utf-8') !== 0) { $c = @iconv($cs, 'UTF-8//IGNORE', $body); if ($c !== false) $body = $c; }
-  return $body;
+  return inb_to_utf8($body, $cs);
 }
 
 /** Walks the MIME tree and returns [plain text, html, attachment count]. */
@@ -136,19 +152,19 @@ try {
     $ids = $st->fetchAll(PDO::FETCH_COLUMN);
     if ($ids) { $leadId = (int)$ids[0]; $how = 'sender'; }
   }
-  if (!$leadId) { inb_log("unmatched from $from: " . mb_substr($subject, 0, 80)); exit(0); }
+  if (!$leadId) { inb_log("unmatched from $from: " . inb_sub($subject, 0, 80)); exit(0); }
 
   [$text, $html, $att] = inb_parts($raw);
   $msg = $text !== '' ? $text : inb_html_to_text($html);
   $msg = inb_strip_quote($msg);
   if ($msg === '') $msg = '(No message text. Open the bookings@ mailbox to see it.)';
-  $msg = mb_substr($msg, 0, 8000);
-  $body = 'Reply from ' . ($fromName !== '' && strcasecmp($fromName, $from) !== 0 ? "$fromName <$from>" : $from) . "\nSubject: " . mb_substr($subject, 0, 200) . "\n\n" . $msg
+  $msg = inb_sub($msg, 0, 8000);
+  $body = 'Reply from ' . ($fromName !== '' && strcasecmp($fromName, $from) !== 0 ? "$fromName <$from>" : $from) . "\nSubject: " . inb_sub($subject, 0, 200) . "\n\n" . $msg
     . ($att ? "\n\n(" . $att . ' attachment' . ($att > 1 ? 's' : '') . ' in the bookings@boxhubblondon.com mailbox)' : '');
   crm_log($leadId, null, 'email_in', $body);
   $db->prepare('UPDATE leads SET updated_at = ? WHERE id = ?')->execute([crm_now(), $leadId]);
   inb_log("saved reply from $from on " . crm_ref($leadId) . " ($how)");
 } catch (Throwable $e) {
-  inb_log('error: ' . $e->getMessage());
+  inb_log('error: ' . $e->getMessage() . ' (PHP ' . PHP_VERSION . ', pdo_sqlite ' . (extension_loaded('pdo_sqlite') ? 'yes' : 'no') . ', mbstring ' . (extension_loaded('mbstring') ? 'yes' : 'no') . ')');
 }
 exit(0);
