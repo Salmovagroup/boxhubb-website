@@ -77,6 +77,8 @@ try {
       out(['ok' => true, 'leads' => $st->fetchAll()]);
 
     case 'stats':
+      // Customer replies queued by the bookings@ pipe are saved here too, in case the pipe could not wake crm/inbox.php.
+      try { require_once __DIR__ . '/lib/inbound_lib.php'; inb_process_queue(); } catch (Throwable $e) { error_log('Boxhubb CRM inbound: ' . $e->getMessage()); }
       $today = gmdate('Y-m-d');
       $week = gmdate('Y-m-d', strtotime('-6 days'));
       $month = gmdate('Y-m-01');
