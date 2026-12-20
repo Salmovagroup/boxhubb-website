@@ -190,6 +190,41 @@ try {
       }
       out(['ok' => true]);
 
+    case 'email_preview':
+    case 'email_send':
+      // Branded email to the customer from bookings@boxhubblondon.com, signed by the signed in user.
+      if (!$post) fail('Method not allowed', 405);
+      require_once __DIR__ . '/lib/mailer.php';
+      $b = body();
+      $id = (int)($b['id'] ?? 0);
+      $st = $db->prepare('SELECT * FROM leads WHERE id = ?'); $st->execute([$id]);
+      $lead = $st->fetch();
+      if (!$lead) fail('This lead was not found.', 404);
+      $to = str($lead['email'], 160);
+      if (!filter_var($to, FILTER_VALIDATE_EMAIL)) fail('This lead has no valid email address. Add one with Edit first.');
+      $subject = str(str_replace(["\r", "\n"], ' ', (string)($b['subject'] ?? '')), 200);
+      $message = str($b['body'] ?? '', 10000);
+      $withSummary = !empty($b['summary']);
+      if ($action === 'email_preview') {
+        [$html] = crm_mail_build($lead, $me, $subject ?: '(no subject)', $message ?: 'Your message will appear here.', $withSummary);
+        out(['ok' => true, 'html' => $html, 'to' => $to, 'from' => CRM_MAIL_NAME . ' <' . CRM_MAIL_FROM . '>']);
+      }
+      if ($subject === '') fail('Please add a subject.');
+      if (mb_strlen($message) < 5) fail('Please write your message first.');
+      $sent = $db->prepare("SELECT COUNT(*) FROM activity WHERE user_id = ? AND kind = 'email' AND body LIKE 'Email sent to %' AND created_at >= ?");
+      $sent->execute([$me['id'], gmdate('Y-m-d\TH:i:s\Z', time() - 3600)]);
+      if ((int)$sent->fetchColumn() >= 40) fail('You have sent 40 emails in the last hour. Please wait a little before sending more.', 429);
+      [$html, $text] = crm_mail_build($lead, $me, $subject, $message, $withSummary);
+      if (!crm_mail_send($to, (string)$lead['name'], $subject, $html, $text)) fail('The email could not be sent. Please try again, or call the customer.', 502);
+      crm_log($id, (int)$me['id'], 'email', "Email sent to $to\nSubject: $subject\n\n$message");
+      if ($lead['stage'] === 'new') {
+        $db->prepare("UPDATE leads SET stage = 'contacted', updated_at = ? WHERE id = ?")->execute([crm_now(), $id]);
+        crm_log($id, (int)$me['id'], 'stage', 'Moved from New enquiry to Contacted.');
+      } else {
+        $db->prepare('UPDATE leads SET updated_at = ? WHERE id = ?')->execute([crm_now(), $id]);
+      }
+      out(['ok' => true]);
+
     case 'lead_delete':
       if (!$post) fail('Method not allowed', 405);
       // Leads can never be deleted (owner's rule, 11 Dec 2026). Mark unwanted leads as Lost instead.

@@ -240,3 +240,17 @@ dl.kv dd{font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
   .label{border:1.5px dashed #000;border-radius:4mm;padding:5mm;display:grid;gap:1.5mm;break-inside:avoid;font-size:11pt}
   .label img{width:38mm;height:auto}.label b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24pt;letter-spacing:.06em}
 }
+
+/* Branded email composer */
+.modal .card.em-card{max-width:1120px}
+.em-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.em-edit{display:grid;gap:12px}
+.em-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px}
+.em-meta span{color:var(--muted);font-weight:600}.em-meta b{overflow-wrap:anywhere}
+textarea.in.em-body{min-height:260px}
+.em-chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px}
+.em-pv{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#eef2ea;position:sticky;top:0}
+.em-pv-h{padding:8px 12px;font-size:12px;font-weight:700;color:var(--muted);background:#fff;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.6px}
+.em-pv iframe{display:block;width:100%;height:min(70vh,720px);border:0;background:#eef2ea}
+.em-pv-btn{display:none}
+@media (max-width:900px){.em-grid{grid-template-columns:1fr}.em-pv{display:none;position:static}.em-show-pv .em-pv{display:block}.em-pv-btn{display:inline-flex}}

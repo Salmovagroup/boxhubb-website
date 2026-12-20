@@ -450,7 +450,7 @@
           <div><h2>${h(l.name)}</h2><div class="meta">${stPill(l.stage)} ${catPill(l.category)} <span>${ref(l.id)}</span> <span>· ${h(l.source)}</span> <span>· ${h(ago(l.created_at))}</span></div></div>
           <div class="acts">
             ${l.phone ? `<a class="btn btn-dark" href="tel:${h(phoneHref(l.phone))}" data-log="call">${ic("phone")} Call</a><a class="btn btn-wa" href="${h(waHref(l.phone))}" target="_blank" rel="noopener" data-log="whatsapp">${ic("chat")} WhatsApp</a>` : ""}
-            ${l.email ? `<a class="btn btn-line" href="mailto:${h(l.email)}?subject=${encodeURIComponent("Your Boxhubb London enquiry " + ref(l.id))}" data-log="email">${ic("mail")} Email</a>` : ""}
+            ${l.email ? `<button type="button" class="btn btn-line" id="em">${ic("mail")} Email</button>` : ""}
           </div>
         </div>
         <div class="stages" style="margin-top:16px" role="group" aria-label="Stage">${order.map((k, i) => `<button data-st="${k}" class="${k === l.stage ? "on" + (k === "lost" ? " lost" : "") : i < idx && l.stage !== "lost" ? "done" : ""}">${h(S.stages[k])}</button>`).join("")}</div>
@@ -505,7 +505,83 @@
       setTimeout(() => { const b = nf.querySelector(`[data-k="${a.dataset.log}"]`); if (b) b.click(); nf.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
     }));
     document.getElementById("ed").onclick = () => leadModal(l);
+    const em = document.getElementById("em"); if (em) em.onclick = () => emailModal(l);
     document.getElementById("cb").onclick = () => jobModal(null, { lead_id: l.id, kind: l.category === "removals" ? "removal" : l.category === "storage" ? "storage" : "luggage", name: l.name, phone: l.phone, email: l.email, service: l.service, collect_addr: l.from_addr, deliver_addr: l.to_addr, collect_date: l.job_date, collect_time: l.time_slot, deliver_date: l.return_date, bags: l.bags || 0, items: l.items, price: l.value, notes: l.message });
+  }
+
+  /* ---------- branded email to the customer ---------- */
+  function emailTemplates(l) {
+    const first = String(l.name || "").trim().split(/\s+/)[0] || "there";
+    let svc = String(l.service || "").replace(/^Airport luggage: (.+)$/, "airport luggage at $1");
+    svc = svc ? svc.charAt(0).toLowerCase() + svc.slice(1) : "your enquiry";
+    const hi = `Dear ${first},\n\n`;
+    const price = l.value ? money(l.value) : "£[price]";
+    return {
+      reply: { name: "Reply to enquiry", subject: `Your Boxhubb London enquiry ${ref(l.id)}`,
+        body: hi + `Thank you for getting in touch with Boxhubb London about ${svc}. We have received your enquiry and I am happy to help.\n\n[Write your reply here]\n\nIf you have any questions in the meantime, simply reply to this email or message us on WhatsApp.` },
+      quote: { name: "Send a quote", subject: `Your Boxhubb London quote ${ref(l.id)}`,
+        body: hi + `Thank you for your enquiry about ${svc}. I am pleased to confirm your quote of ${price}, which includes collection, safe storage and delivery as described below. There are no hidden fees.\n\nTo secure your booking, simply reply to this email or message us on WhatsApp and we will confirm everything straight away.\n\nThis quote is valid for 7 days.` },
+      booked: { name: "Booking confirmation", subject: `Your Boxhubb London booking is confirmed ${ref(l.id)}`,
+        body: hi + `Great news, your booking with Boxhubb London is confirmed. Our team will be with you at the agreed time, and the full details are below.\n\nOn the day, please have your items ready and labelled where possible. Our driver will call you shortly before arrival.\n\nThank you for choosing Boxhubb London. We look forward to looking after your belongings.` },
+      follow: { name: "Follow up", subject: `Following up on your Boxhubb London enquiry ${ref(l.id)}`,
+        body: hi + `I wanted to follow up on your recent enquiry about ${svc}. Are you still looking for help? We would be glad to answer any questions or adjust the quote to suit you.\n\nSimply reply to this email, or message us on WhatsApp for a quick answer.` },
+      blank: { name: "Blank email", subject: `Boxhubb London ${ref(l.id)}`, body: hi },
+    };
+  }
+  function emailModal(l) {
+    const T = emailTemplates(l);
+    const m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = `<form class="card em-card" novalidate><div class="card-h"><h2>${ic("mail")} Email ${h(l.name)}</h2><button type="button" class="btn btn-ghost btn-sm" data-x aria-label="Close">✕</button></div>
+      <div class="card-b em-grid">
+        <div class="em-edit">
+          <div class="em-meta"><span>From</span><b>Boxhubb London &lt;bookings@boxhubblondon.com&gt;</b><span>To</span><b>${h(l.name)} &lt;${h(l.email)}&gt;</b></div>
+          <label class="f">Template<select class="in" name="tpl">${Object.entries(T).map(([k, t]) => `<option value="${k}">${h(t.name)}</option>`).join("")}</select></label>
+          <label class="f">Subject<input class="in" name="subject" maxlength="200" required></label>
+          <label class="f">Message<textarea class="in em-body" name="body" required></textarea></label>
+          <label class="em-chk"><input type="checkbox" name="summary" checked> Add the enquiry details under the message</label>
+          <p class="muted small">Your name and the Boxhubb signature are added automatically. The email is saved in this lead's activity.</p>
+          <p class="err" id="eme" role="alert"></p>
+          <div class="row"><button class="btn btn-brand" id="ems">${ic("mail")} Send email</button><button type="button" class="btn btn-line em-pv-btn" id="emp">Preview</button><button type="button" class="btn btn-ghost" data-x>Cancel</button></div>
+        </div>
+        <div class="em-pv"><div class="em-pv-h">Preview</div><iframe title="Email preview" sandbox="" id="emf"></iframe></div>
+      </div></form>`;
+    document.body.appendChild(m);
+    const f = m.querySelector("form");
+    const frame = m.querySelector("#emf");
+    const err = m.querySelector("#eme");
+    let timer = 0, seq = 0;
+    const apply = (k) => { f.subject.value = T[k].subject; f.body.value = T[k].body; preview(); };
+    const data = () => ({ id: l.id, subject: f.subject.value, body: f.body.value, summary: f.summary.checked });
+    async function preview() {
+      const n = ++seq;
+      try { const r = await api("email_preview", data()); if (n === seq) frame.srcdoc = r.html; } catch (e) { err.textContent = e.message; }
+    }
+    const later = () => { clearTimeout(timer); timer = setTimeout(preview, 500); };
+    f.tpl.onchange = () => apply(f.tpl.value);
+    f.subject.oninput = later; f.body.oninput = later; f.summary.onchange = preview;
+    m.querySelector("#emp").onclick = () => { m.classList.toggle("em-show-pv"); preview(); };
+    const close = () => m.remove();
+    m.querySelectorAll("[data-x]").forEach((b) => (b.onclick = close));
+    m.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      err.textContent = "";
+      if (!f.subject.value.trim()) { err.textContent = "Please add a subject."; return; }
+      if (/\[(Write your reply here|price)\]/.test(f.body.value)) { err.textContent = "Please replace the text in square brackets before sending."; return; }
+      const btn = m.querySelector("#ems");
+      btn.disabled = true; btn.textContent = "Sending...";
+      try {
+        await api("email_send", data());
+        close();
+        toast(`${ic("mail")} <span>Email sent to <b>${h(l.email)}</b>.</span>`, 5000);
+        route(true); refreshBadge();
+      } catch (ex) { err.textContent = ex.message; btn.disabled = false; btn.innerHTML = `${ic("mail")} Send email`; }
+    };
+    apply(l.stage === "won" ? "booked" : "reply");
+    const at = f.body.value.indexOf("[Write your reply here]");
+    f.body.focus();
+    if (at >= 0) f.body.setSelectionRange(at, at + "[Write your reply here]".length);
   }
 
   /* ---------- new or edit lead ---------- */
