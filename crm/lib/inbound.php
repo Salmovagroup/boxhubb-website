@@ -118,6 +118,34 @@ function inb_strip_quote(string $text): string {
   return $s;
 }
 
+/** Short alert to the team inbox: "New customer reply in your CRM", with a button to open the lead. */
+function inb_notify(int $leadId, string $who, string $subject, string $msg): void {
+  $to = 'boxhubblondon@gmail.com';
+  $from = 'noreply@boxhubblondon.com';
+  $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+  $ref = crm_ref($leadId);
+  $url = 'https://boxhubblondon.com/crm/#/lead/' . $leadId;
+  $flat = trim(preg_replace('/\s+/', ' ', $msg));
+  $snip = inb_sub($flat, 0, 300);
+  $html = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;padding:24px">'
+    . '<div style="background:#013726;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0"><div style="font-size:13px;opacity:.8">Boxhubb CRM</div>'
+    . '<div style="font-size:20px;font-weight:700;margin-top:4px">New customer reply in your CRM</div></div>'
+    . '<div style="background:#fff;padding:20px 22px;border-radius:0 0 12px 12px;color:#10240f">'
+    . '<p style="margin:0 0 6px"><b>' . $e($who) . '</b> replied on lead <b>' . $e($ref) . '</b>.</p>'
+    . '<p style="margin:0 0 6px;color:#5b6b52;font-size:13px">Subject: ' . $e(inb_sub($subject, 0, 160)) . '</p>'
+    . '<p style="margin:12px 0 18px;padding:12px 14px;background:#eef5e1;border-radius:8px;line-height:1.5">' . $e($snip) . ($snip !== $flat ? '...' : '') . '</p>'
+    . '<p style="margin:0"><a href="' . $url . '" style="background:#72a303;color:#fff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:700">Open in CRM</a></p>'
+    . '<p style="margin:16px 0 0;font-size:12px;color:#8a9680">Please answer from the CRM so the conversation stays on the lead.</p>'
+    . '</div></div></body></html>';
+  $text = "New customer reply in your CRM\n\n$who replied on lead $ref.\nSubject: $subject\n\n$snip\n\nOpen in CRM: $url";
+  $b = 'bxn' . bin2hex(random_bytes(8));
+  $headers = "From: Boxhubb CRM <$from>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$b\"\r\nX-Mailer: Boxhubb CRM";
+  $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text)) . "\r\n"
+    . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "\r\n--$b--";
+  $subj = '=?UTF-8?B?' . base64_encode("New customer reply in your CRM: $who ($ref)") . '?=';
+  if (!@mail($to, $subj, $body, $headers, '-f' . $from)) inb_log("notify failed for $ref");
+}
+
 function inb_addr(string $v): string {
   if (preg_match('/<([^>]+)>/', $v, $m)) $v = $m[1];
   return strtolower(trim($v, " \t\"'"));
@@ -164,6 +192,7 @@ try {
   crm_log($leadId, null, 'email_in', $body);
   $db->prepare('UPDATE leads SET updated_at = ? WHERE id = ?')->execute([crm_now(), $leadId]);
   inb_log("saved reply from $from on " . crm_ref($leadId) . " ($how)");
+  inb_notify($leadId, $fromName !== '' ? $fromName : $from, $subject, $msg);
 } catch (Throwable $e) {
   inb_log('error: ' . $e->getMessage() . ' (PHP ' . PHP_VERSION . ', pdo_sqlite ' . (extension_loaded('pdo_sqlite') ? 'yes' : 'no') . ', mbstring ' . (extension_loaded('mbstring') ? 'yes' : 'no') . ')');
 }
