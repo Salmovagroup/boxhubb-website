@@ -115,7 +115,7 @@ try {
   $fromName = trim(preg_replace('/<[^>]*>/', '', inb_header_decode($h['from'] ?? '')), " \t\"'");
   $subject = inb_header_decode($h['subject'] ?? '');
   // Ignore bounces, auto replies and mail we sent ourselves.
-  if ($from === '' || preg_match('/^(mailer-daemon|postmaster|no-?reply|bounce)/i', $from) || str_ends_with($from, '@boxhubblondon.com')) exit(0);
+  if ($from === '' || preg_match('/^(mailer-daemon|postmaster|no-?reply|bounce)/i', $from) || str_ends_with($from, '@boxhubblondon.com')) { inb_log("skipped system or own mail from $from"); exit(0); }
   if (preg_match('/^auto-/i', trim($h['auto-submitted'] ?? '')) || isset($h['x-autoreply']) || preg_match('/bulk|junk|list/i', $h['precedence'] ?? '')) exit(0);
 
   $db = crm_db();
