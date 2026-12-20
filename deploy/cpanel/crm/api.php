@@ -94,6 +94,7 @@ try {
         'wonValueMonth' => (float)$one("SELECT COALESCE(SUM(value),0) FROM leads WHERE stage = 'won' AND updated_at >= ?", [$month]),
         'byStage' => $byStage, 'byCat' => $byCat,
         'byChannel' => $db->query("SELECT COALESCE(channel, source) channel, COUNT(*) n FROM leads WHERE created_at >= '" . gmdate('Y-m-d', strtotime('-29 days')) . "' GROUP BY 1 ORDER BY n DESC LIMIT 8")->fetchAll(), 'days' => $days->fetchAll(),
+        'lastReply' => $db->query("SELECT a.id, a.lead_id, l.name FROM activity a JOIN leads l ON l.id = a.lead_id WHERE a.kind = 'email_in' ORDER BY a.id DESC LIMIT 1")->fetch() ?: null,
         'recent' => $db->query("SELECT id, name, service, category, stage, created_at FROM leads ORDER BY created_at DESC LIMIT 6")->fetchAll(),
         'followUps' => (function () use ($db, $today) { $s = $db->prepare("SELECT id, name, service, stage, follow_up FROM leads WHERE follow_up IS NOT NULL AND follow_up <= ? AND stage IN ('new','contacted','quoted') ORDER BY follow_up LIMIT 8"); $s->execute([gmdate('Y-m-d', strtotime('+2 days'))]); return $s->fetchAll(); })(),
       ]);
@@ -215,7 +216,7 @@ try {
       $sent->execute([$me['id'], gmdate('Y-m-d\TH:i:s\Z', time() - 3600)]);
       if ((int)$sent->fetchColumn() >= 40) fail('You have sent 40 emails in the last hour. Please wait a little before sending more.', 429);
       [$html, $text] = crm_mail_build($lead, $me, $subject, $message, $withSummary);
-      if (!crm_mail_send($to, (string)$lead['name'], $subject, $html, $text)) fail('The email could not be sent. Please try again, or call the customer.', 502);
+      if (!crm_mail_send($to, (string)$lead['name'], $subject, $html, $text, $id)) fail('The email could not be sent. Please try again, or call the customer.', 502);
       crm_log($id, (int)$me['id'], 'email', "Email sent to $to\nSubject: $subject\n\n$message");
       if ($lead['stage'] === 'new') {
         $db->prepare("UPDATE leads SET stage = 'contacted', updated_at = ? WHERE id = ?")->execute([crm_now(), $id]);

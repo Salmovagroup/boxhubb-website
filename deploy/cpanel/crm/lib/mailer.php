@@ -123,12 +123,13 @@ function crm_mail_build(array $l, array $sender, string $subject, string $messag
 }
 
 /** Sends a multipart (text and HTML) email from bookings@. Returns true when the mail server accepted it. */
-function crm_mail_send(string $to, string $toName, string $subject, string $html, string $text): bool {
+function crm_mail_send(string $to, string $toName, string $subject, string $html, string $text, int $leadId = 0): bool {
   $b = 'bxc' . bin2hex(random_bytes(8));
   $headers = [
     'From: ' . mb_encode_mimeheader(CRM_MAIL_NAME, 'UTF-8') . ' <' . CRM_MAIL_FROM . '>',
     'Reply-To: ' . mb_encode_mimeheader(CRM_MAIL_NAME, 'UTF-8') . ' <' . CRM_MAIL_FROM . '>',
-    'Message-ID: <' . bin2hex(random_bytes(12)) . '.' . time() . '@boxhubblondon.com>',
+    // The BX number in the Message-ID lets customer replies find their lead again (lib/inbound.php).
+    'Message-ID: <bx' . (1000 + $leadId) . '.' . bin2hex(random_bytes(8)) . '.' . time() . '@boxhubblondon.com>',
     'MIME-Version: 1.0',
     "Content-Type: multipart/alternative; boundary=\"$b\"",
     'X-Mailer: Boxhubb CRM',

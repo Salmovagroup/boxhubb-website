@@ -224,6 +224,9 @@
       const top = s.recent && s.recent[0] ? s.recent[0].id : 0;
       if (S.lastTop && top > S.lastTop) toast(`${ic("inbox")} <span>New lead: <b>${h(s.recent[0].name)}</b>. <a href="#/lead/${top}">Open</a></span>`, 8000);
       S.lastTop = top;
+      const rp = s.lastReply;
+      if (rp && S.lastReply && rp.id > S.lastReply) toast(`${ic("mail")} <span>New email reply from <b>${h(rp.name)}</b>. <a href="#/lead/${rp.lead_id}">Open</a></span>`, 10000);
+      if (rp) S.lastReply = rp.id; else if (!S.lastReply) S.lastReply = -1;
       return s;
     } catch (e) { return null; }
   }
@@ -440,8 +443,8 @@
     ].filter(([, v]) => v !== null && v !== undefined && v !== "");
     const order = Object.keys(S.stages);
     const idx = order.indexOf(l.stage);
-    const kindIc = { note: "note", call: "phone", whatsapp: "chat", email: "mail", stage: "flag", system: "inbox" };
-    const kindName = { note: "Note", call: "Call", whatsapp: "WhatsApp", email: "Email", stage: "Stage", system: "" };
+    const kindIc = { note: "note", call: "phone", whatsapp: "chat", email: "mail", email_in: "inbox", stage: "flag", system: "inbox" };
+    const kindName = { note: "Note", call: "Call", whatsapp: "WhatsApp", email: "Email", email_in: "Customer reply", stage: "Stage", system: "" };
     page().innerHTML = `
       <div><a href="#/leads" class="btn btn-ghost btn-sm">${ic("back")} Back to leads</a></div>
       <section class="card card-b">
@@ -477,7 +480,7 @@
               <form id="nf"><div class="tabs" role="tablist">${["note", "call", "whatsapp", "email"].map((k, i) => `<button type="button" data-k="${k}" class="${i ? "" : "on"}">${h(kindName[k])}</button>`).join("")}</div>
                 <textarea class="in" name="body" placeholder="Add a note, or log what was said on a call" required></textarea>
                 <div class="row" style="margin-top:8px"><button class="btn btn-dark btn-sm">Add to activity</button><span class="muted small">Logging a call, WhatsApp or email moves a new lead to Contacted.</span></div></form>
-              <div class="tl" style="margin-top:12px">${activity.map((a) => `<div class="tl-i k-${h(a.kind)}"><span class="tl-ic">${ic(kindIc[a.kind] || "note")}</span><div><div class="tl-b">${kindName[a.kind] ? `<b>${h(kindName[a.kind])}:</b> ` : ""}${h(a.body)}</div><div class="tl-m">${h(a.user || "Boxhubb CRM")} · ${h(dt(a.created_at))}</div></div></div>`).join("")}</div>
+              <div class="tl" style="margin-top:12px">${activity.map((a) => `<div class="tl-i k-${h(a.kind)}"><span class="tl-ic">${ic(kindIc[a.kind] || "note")}</span><div><div class="tl-b">${kindName[a.kind] ? `<b>${h(kindName[a.kind])}:</b> ` : ""}${h(a.body)}</div><div class="tl-m">${a.kind === "email_in" ? "Received by email" : h(a.user || "Boxhubb CRM")} · ${h(dt(a.created_at))}${a.kind === "email_in" && l.email ? ` · <button type="button" class="linkbtn" data-reply="${a.id}">Reply</button>` : ""}</div></div></div>`).join("")}</div>
             </div></section>
         </div>
       </div>`;
@@ -506,6 +509,11 @@
     }));
     document.getElementById("ed").onclick = () => leadModal(l);
     const em = document.getElementById("em"); if (em) em.onclick = () => emailModal(l);
+    page().querySelectorAll("[data-reply]").forEach((b) => (b.onclick = () => {
+      const a = activity.find((x) => x.id == b.dataset.reply);
+      const subj = ((a && a.body.match(/^Subject: (.*)$/m)) || [])[1] || "";
+      emailModal(l, { subject: /^re:/i.test(subj) ? subj : "Re: " + (subj || "Your Boxhubb London enquiry " + ref(l.id)) });
+    }));
     document.getElementById("cb").onclick = () => jobModal(null, { lead_id: l.id, kind: l.category === "removals" ? "removal" : l.category === "storage" ? "storage" : "luggage", name: l.name, phone: l.phone, email: l.email, service: l.service, collect_addr: l.from_addr, deliver_addr: l.to_addr, collect_date: l.job_date, collect_time: l.time_slot, deliver_date: l.return_date, bags: l.bags || 0, items: l.items, price: l.value, notes: l.message });
   }
 
@@ -528,7 +536,7 @@
       blank: { name: "Blank email", subject: `Boxhubb London ${ref(l.id)}`, body: hi },
     };
   }
-  function emailModal(l) {
+  function emailModal(l, opts) {
     const T = emailTemplates(l);
     const m = document.createElement("div");
     m.className = "modal";
@@ -580,7 +588,8 @@
         route(true); refreshBadge();
       } catch (ex) { err.textContent = ex.message; btn.disabled = false; btn.innerHTML = `${ic("mail")} Send email`; }
     };
-    apply(l.stage === "won" ? "booked" : "reply");
+    apply(opts && opts.subject ? "blank" : l.stage === "won" ? "booked" : "reply");
+    if (opts && opts.subject) { f.tpl.value = "blank"; f.subject.value = opts.subject; preview(); }
     const at = f.body.value.indexOf("[Write your reply here]");
     f.body.focus();
     if (at >= 0) f.body.setSelectionRange(at, at + "[Write your reply here]".length);
