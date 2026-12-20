@@ -128,6 +128,7 @@ function crm_mail_send(string $to, string $toName, string $subject, string $html
   $headers = [
     'From: ' . mb_encode_mimeheader(CRM_MAIL_NAME, 'UTF-8') . ' <' . CRM_MAIL_FROM . '>',
     'Reply-To: ' . mb_encode_mimeheader(CRM_MAIL_NAME, 'UTF-8') . ' <' . CRM_MAIL_FROM . '>',
+    'Message-ID: <' . bin2hex(random_bytes(12)) . '.' . time() . '@boxhubblondon.com>',
     'MIME-Version: 1.0',
     "Content-Type: multipart/alternative; boundary=\"$b\"",
     'X-Mailer: Boxhubb CRM',
