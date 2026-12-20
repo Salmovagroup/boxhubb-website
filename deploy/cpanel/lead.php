@@ -98,7 +98,7 @@ $tr = '';
 foreach ($rows as $l => $v) $tr .= '<tr><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#5b6b52;width:38%;vertical-align:top">' . $esc($l) . '</td><td style="padding:8px 12px;border-bottom:1px solid #e6ecd9;color:#10240f;font-weight:600">' . nl2br($esc($v)) . '</td></tr>';
 $html = '<!doctype html><html><body style="margin:0;background:#f4f7ee;font-family:Arial,Helvetica,sans-serif">'
   . '<div style="max-width:620px;margin:0 auto;padding:24px"><div style="padding:0 0 14px"><img src="' . $logo . '" alt="' . BRAND . '" width="170" style="width:170px;height:auto"></div>'
-  . '<div style="background:#0f3a24;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0"><div style="font-size:13px;opacity:.8">New ' . $esc(strtolower($kind)) . ' from the website</div>'
+  . '<div style="background:#0f3a24;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0"><div style="font-size:13px;opacity:.8">New lead in your CRM: ' . $esc(strtolower($kind)) . ' from the website</div>'
   . '<div style="font-size:20px;font-weight:700;margin-top:4px">' . $esc($service) . '</div></div>'
   . '<div style="background:#fff;padding:18px 22px;border-radius:0 0 12px 12px">'
   . '<p style="margin:0 0 14px;color:#10240f">Reply to this email to answer <b>' . $esc($name) . '</b> directly, or contact them now:</p>'
@@ -128,7 +128,7 @@ function send_mail($to, $subject, $html, $text, $from, $fromName, $replyTo) {
   return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, implode("\r\n", $headers), '-f' . $from);
 }
 
-$subject = "$kind: $service from $name";
+$subject = "New lead in your CRM: $kind, $service from $name";
 $ok = send_mail(LEAD_TO, $subject, $html, $text, $from, BRAND . ' Website', $hasEmail ? "$name <$email>" : BRAND . ' <' . LEAD_TO . '>');
 if ($crmId) { try { crm_mark_emailed($crmId, (bool)$ok); } catch (Throwable $e) {} }
 
